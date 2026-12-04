@@ -325,7 +325,7 @@ jobs:
              "function render(){if(view==='home')mechanicHomeView();else if(view==='dashboard')dashboard();else if(view==='wega')wegaCatalog();else if(view==='mechanic')mechanicOrdersView();else listView();}")
           ]
           for old,new in patches:
-              if old not in js and old.startswith("const allowedViews"):
+              if old not in js and "const allowedViews=" in old:
                   js,count=re.subn(r"const allowedViews=.*?;",lambda _:new,js,count=1)
                   if count!=1: raise SystemExit("No se encontró la definición de permisos del Mecánico")
                   continue
