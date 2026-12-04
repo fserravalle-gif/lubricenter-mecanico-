@@ -248,6 +248,7 @@ jobs:
           from pathlib import Path
           from urllib.request import Request, urlopen
           from urllib.parse import urlparse
+          from urllib.error import HTTPError
           import json, re, sys, time
           project=Path(sys.argv[1])
           web=project/"app/src/main/assets/www"
@@ -281,10 +282,25 @@ jobs:
               rel=f"assets/vehicle-photos/{slug}{suffix}"
               target=web/rel
               target.parent.mkdir(parents=True,exist_ok=True)
-              req=Request(url,headers={"User-Agent":"Lubricenter-Android/1.8.8.35 (licensed offline vehicle photo bundle)","Accept":"image/*"})
-              with urlopen(req,timeout=45) as response:
-                  mime=response.headers.get_content_type()
-                  data=response.read(8*1024*1024+1)
+              req=Request(url,headers={"User-Agent":"Mozilla/5.0 (compatible; LubricenterAndroid/1.8.8.35; https://github.com/fserravalle-gif/lubricenter-mecanico-)","Accept":"image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8","Referer":"https://commons.wikimedia.org/"})
+              last_error=None
+              for attempt in range(5):
+                  try:
+                      with urlopen(req,timeout=45) as response:
+                          mime=response.headers.get_content_type()
+                          data=response.read(8*1024*1024+1)
+                      last_error=None
+                      break
+                  except HTTPError as error:
+                      last_error=error
+                      if error.code!=429 or attempt==4:
+                          raise
+                      retry_after=error.headers.get("Retry-After")
+                      wait=max(float(retry_after or 0),8*(attempt+1))
+                      print(f"Rate limit Wikimedia para {key}; reintento en {wait:.0f}s")
+                      time.sleep(wait)
+              if last_error:
+                  raise last_error
               if not mime.startswith("image/") or not data or len(data)>8*1024*1024:
                   raise SystemExit("Descarga inválida o superior a 8 MB: "+key)
               target.write_bytes(data)
