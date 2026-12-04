@@ -36,7 +36,7 @@ jobs:
         run: |
           python3 - "${{ steps.project.outputs.project_dir }}" <<'PY'
           from pathlib import Path
-          import re, sys
+          import re, sys, hashlib
           project = Path(sys.argv[1])
           gradle_file = project / "app/build.gradle"
           gradle_text = gradle_file.read_text()
@@ -85,10 +85,18 @@ jobs:
           if not html_file.exists() or not css_file.exists():
               raise SystemExit("Faltan index.html o styles.css")
           html = html_file.read_text()
+          icon512 = www / "icons/icon-512.png"
+          icon192 = www / "icons/icon-192.png"
+          if not icon512.is_file() or hashlib.sha256(icon512.read_bytes()).hexdigest() != "417f4ef7a06d8732ecc46250c4851cd7ef11c44ab0e531ed8404b069dd11db4f":
+              raise SystemExit("El icon-512.png no coincide con el logo oficial verificado")
+          if not icon192.is_file() or hashlib.sha256(icon192.read_bytes()).hexdigest() != "622708e75363776feeb06d854a84743c952188ccc8e4c08584c5f058aa23ee80":
+              raise SystemExit("El icon-192.png no coincide con la variante oficial verificada")
           html = html.replace(
               "Lubricenter · Mecánico 1.8.8.27 · Fotos curadas offline · 2010–2027",
               "Lubricenter · Mecánico 1.8.8.35 · Fotos curadas offline · 2010–2027"
           )
+          html = html.replace('src="/assets/lubricenter-logo.svg"', 'src="/icons/icon-512.png"')
+          html = html.replace('src="/assets/lubricenter-logo-monocromo.svg"', 'src="/icons/icon-192.png"')
           html = html.replace(
               'data-view="mechanic"><span>▣</span> Órdenes de reparación',
               'data-view="mechanic"><span>▣</span> Órdenes'
@@ -102,6 +110,11 @@ jobs:
               'data-view="wega"><span>◈</span> WEGA'
           )
           html_file.write_text(html)
+          app_file = www / "app.js"
+          app_js = app_file.read_text()
+          app_js = app_js.replace("/assets/lubricenter-logo.svg", "/icons/icon-512.png")
+          app_js = app_js.replace("/assets/lubricenter-logo-monocromo.svg", "/icons/icon-192.png")
+          app_file.write_text(app_js)
 
           # No se agregan rediseños CSS. Se conserva íntegro el diseño aprobado de 1.8.8.28.
           # Esta única regla respeta el ocultamiento de secciones por rol mecánico.
@@ -348,6 +361,7 @@ jobs:
           test "$(find "$WEB/assets/vehicle-photos" -type f | wc -l)" -eq 18
           test "$(grep -c '"file": "assets/vehicle-photos/' "$WEB/vehicle-photo-manifest.json")" -eq 18
           grep -q "local_path" "$WEB/vehicle-photo-library.mjs"
+          ! grep -Eqi '/assets/lubricenter-logo(-monocromo)?\\.svg' "$WEB/index.html" "$WEB/app.js"
           grep -q 'android:name=".WegaActivity"' "$PROJECT/app/src/main/AndroidManifest.xml"
           echo "Validación estática aprobada: persistencia local, WEGA oficial, rol Mecánico y capturas deshabilitadas."
 
