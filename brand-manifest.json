@@ -1,0 +1,9 @@
+{
+  "brand": "Lubricenter",
+  "rule": "mandatory",
+  "master": "lubricenter-marca-oficial-original.jpeg",
+  "app_icon": "lubricenter-icono-app-512.png",
+  "header": "lubricenter-cabecera-oficial.jpg",
+  "source_sha256": "ee397bc914538134887d91455e140fa2fbeff50a5dcc0dd7b0a4a9296928be4b",
+  "scope": ["android-apk", "ios-app", "customer-app", "management-system", "desktop-installer", "web", "documents", "future-tools"]
+}
