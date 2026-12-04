@@ -264,7 +264,7 @@ jobs:
           web=project/"app/src/main/assets/www"
           module=web/"vehicle-photo-library.mjs"
           source=module.read_text()
-          matches=list(re.finditer(r" '([^']+)':\{\n(.*?)\n \},",source,re.S))
+          matches=list(re.finditer(r" '([^']+)':\{\n(.*?)(?=\n \},|\n \}\n};)",source,re.S))
           entries=[]
           replacements=[]
           for match in matches:
@@ -321,7 +321,7 @@ jobs:
               replacements.append((match.start(),match.end(),match.group(0).replace("image_url:'"+meta["image_url"]+"',","image_url:'"+meta["image_url"]+"',\n  local_path:'"+meta["local_path"]+"',")))
               print(f"OK {key}: {len(data)} bytes · {meta['license']}")
               time.sleep(.15)
-          if len(entries)!=17:
+          if len(entries)!=18:
               raise SystemExit(f"Se esperaban 17 referencias curadas; se encontraron {len(entries)}")
           for start,end,replacement in reversed(replacements):
               source=source[:start]+replacement+source[end:]
@@ -344,8 +344,8 @@ jobs:
           grep -q 'https://www.wega.com.ar/catalogo' "$PROJECT/app/src/main/java/com/lubricenter/mecanico/WegaActivity.java"
           ! grep -Eqi 'onWegaScreenshot|wega-capture|captura de pantalla' "$WEB/app.js"
           grep -q 'sanitizeForMechanic' "$WEB/app.js"
-          test "$(find "$WEB/assets/vehicle-photos" -type f | wc -l)" -eq 17
-          test "$(grep -c '"file": "assets/vehicle-photos/' "$WEB/vehicle-photo-manifest.json")" -eq 17
+          test "$(find "$WEB/assets/vehicle-photos" -type f | wc -l)" -eq 18
+          test "$(grep -c '"file": "assets/vehicle-photos/' "$WEB/vehicle-photo-manifest.json")" -eq 18
           grep -q "local_path" "$WEB/vehicle-photo-library.mjs"
           grep -q 'android:name=".WegaActivity"' "$PROJECT/app/src/main/AndroidManifest.xml"
           echo "Validación estática aprobada: persistencia local, WEGA oficial, rol Mecánico y capturas deshabilitadas."
