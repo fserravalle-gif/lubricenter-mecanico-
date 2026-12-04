@@ -271,7 +271,7 @@ jobs:
           app=project/"app/src/main/assets/www/app.js"
           js=app.read_text()
           if "let currentUser" not in js:
-              boundary = "\\nlet currentUser=null;\\nconst isOwner=()=>false;\\nconst isMechanic=()=>currentUser?.role==='mechanic';\\nconst allowedViews=()=>isMechanic()?['mechanic','inventory']:[];\\nfunction requireOwner(message='Función exclusiva del propietario.'){toast(message);return false;}\\n"
+              boundary = "\nlet currentUser=null;\nconst isOwner=()=>false;\nconst isMechanic=()=>currentUser?.role==='mechanic';\nconst allowedViews=()=>isMechanic()?['mechanic','inventory']:[];\nfunction requireOwner(message='Función exclusiva del propietario.'){toast(message);return false;}\n"
               if "let db=" not in js: raise SystemExit("No se encontró la base local")
               js=js.replace("let db=",boundary+"let db=",1)
           js,count=re.subn(r"let pendingWegaCaptureProductId=null;\n.*?window\.lubricenterBridge\?\.onWegaScreenshot\?\.\(dataUrl=>openWegaCaptureSaveDialog\(dataUrl\)\);\n","",js,count=1,flags=re.S)
@@ -557,6 +557,10 @@ jobs:
           grep -q 'function mechanicHomeView()' "$WEB/app.js"
           ! grep -q "view='home'" "$WEB/app.js"
           grep -q "view='mechanic'" "$WEB/app.js"
+          grep -q "let currentUser=null" "$WEB/app.js"
+          grep -q "const isOwner()=>false" "$WEB/app.js"
+          grep -q "const isMechanic()=>currentUser?.role==='mechanic'" "$WEB/app.js"
+          grep -q "const allowedViews()=>isMechanic()?['mechanic','inventory']:[]" "$WEB/app.js"
           grep -q 'auth-enter' "$WEB/app.js"
           grep -q 'app-enter' "$WEB/app.js"
           grep -q '.app-shell\[hidden\]' "$WEB/styles.css"
