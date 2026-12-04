@@ -40,8 +40,8 @@ jobs:
           project = Path(sys.argv[1])
           gradle_file = project / "app/build.gradle"
           gradle_text = gradle_file.read_text()
-          gradle_text, code_count = re.subn(r'(?m)^(\s*versionCode\s*(?:=\s*)?)18829\b', r'\g<1>18835', gradle_text, count=1)
-          gradle_text, name_count = re.subn(r'(?m)^(\s*versionName\s*(?:=\s*)?["\'])1\.8\.8\.29(["\'])', r'\g<1>1.8.8.35\g<2>', gradle_text, count=1)
+          gradle_text, code_count = re.subn(r'(?m)^(\s*versionCode\s*(?:=\s*)?)18829\b', r'\g<1>18836', gradle_text, count=1)
+          gradle_text, name_count = re.subn(r'(?m)^(\s*versionName\s*(?:=\s*)?["\'])1\.8\.8\.29(["\'])', r'\g<1>1.8.8.36\g<2>', gradle_text, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit(f"Versión inesperada: versionCode={code_count}, versionName={name_count}")
           gradle_file.write_text(gradle_text)
@@ -93,7 +93,7 @@ jobs:
               raise SystemExit("El icon-192.png no coincide con la variante oficial verificada")
           html = html.replace(
               "Lubricenter · Mecánico 1.8.8.27 · Fotos curadas offline · 2010–2027",
-              "Lubricenter · Mecánico 1.8.8.35 · Fotos curadas offline · 2010–2027"
+              "Lubricenter · Mecánico 1.8.8.36 · Fotos curadas offline · 2010–2027"
           )
           html = html.replace('src="/assets/lubricenter-logo.svg"', 'src="/icons/icon-512.png"')
           html = html.replace('src="/assets/lubricenter-logo-monocromo.svg"', 'src="/icons/icon-192.png"')
@@ -238,7 +238,7 @@ jobs:
 
           css=project/"app/src/main/assets/www/styles.css"
           css.write_text(css.read_text()+r"""
-          /* Lubricenter Mecánico 1.8.8.35 · azul noche y acento eléctrico sutil */
+          /* Lubricenter Mecánico 1.8.8.36 · azul noche y acento eléctrico sutil */
           :root{--bg:#07111f;--panel:#0d1b2b;--panel2:#10243a;--line:#1e3b59;--muted:#91a9c2;--text:#edf7ff;--accent:#25a9ff;--accent2:#39d6cf}
           body{background:radial-gradient(ellipse at 10% 0%,rgba(20,112,190,.16),transparent 38%),radial-gradient(ellipse at 92% 90%,rgba(0,209,199,.08),transparent 34%),#07111f;color:var(--text)}
           .sidebar{background:linear-gradient(180deg,#0a1b2f,#071220);border-right:1px solid rgba(72,160,220,.2)}
@@ -266,6 +266,169 @@ jobs:
           """)
           PY
 
+      - name: Apply approved Figma mechanic home and iPhone navigation
+        shell: bash
+        run: |
+          python3 - "${{ steps.project.outputs.project_dir }}" <<'PY'
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          import re, sys
+          project=Path(sys.argv[1])
+          web=project/"app/src/main/assets/www"
+          icon_dir=web/"icons/ui"
+          icon_dir.mkdir(parents=True,exist_ok=True)
+          for name in ("house","clipboard-list","package-search","car-front"):
+              url=f"https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/{name}.svg"
+              req=Request(url,headers={"User-Agent":"Mozilla/5.0 (compatible; LubricenterAndroid/1.8.8.36)"})
+              with urlopen(req,timeout=30) as response:
+                  data=response.read()
+              if b"<svg" not in data or b"viewBox=" not in data:
+                  raise SystemExit("SVG Lucide inválido: "+name)
+              (icon_dir/f"{name}.svg").write_bytes(data)
+          license_url="https://raw.githubusercontent.com/lucide-icons/lucide/main/LICENSE"
+          req=Request(license_url,headers={"User-Agent":"Mozilla/5.0 (compatible; LubricenterAndroid/1.8.8.36)"})
+          with urlopen(req,timeout=30) as response:
+              (icon_dir/"LUCIDE-LICENSE.txt").write_bytes(response.read())
+
+          html_file=web/"index.html"
+          html=html_file.read_text()
+          def svg(name):
+              content=(icon_dir/f"{name}.svg").read_text()
+              return re.sub(r"<svg\b",'<svg class="nav-icon-svg" aria-hidden="true" focusable="false"',content,count=1)
+          nav='''<nav id="nav">
+            <button class="nav-item active" data-view="home"><span class="nav-icon">'''+svg("house")+'''</span><span class="nav-label">Inicio</span></button>
+            <button class="nav-item" data-view="mechanic"><span class="nav-icon">'''+svg("clipboard-list")+'''</span><span class="nav-label">Órdenes</span></button>
+            <button class="nav-item" data-view="inventory"><span class="nav-icon">'''+svg("package-search")+'''</span><span class="nav-label">Stock</span></button>
+            <button class="nav-item" data-view="vehicles"><span class="nav-icon">'''+svg("car-front")+'''</span><span class="nav-label">Vehículos</span></button>
+          </nav>'''
+          html,count=re.subn(r'<nav id="nav">.*?</nav>',nav,html,count=1,flags=re.S)
+          if count!=1: raise SystemExit("No se pudo sustituir la navegación")
+          html_file.write_text(html)
+
+          app_file=web/"app.js"
+          js=app_file.read_text()
+          patches=[
+            ("const allowedViews=()=>isOwner()?['dashboard','vehicles','clients','services','inventory','wega','cash','mechanic']:isMechanic()?['mechanic','inventory','wega']:['inventory','wega'];",
+             "const allowedViews=()=>isOwner()?['dashboard','vehicles','clients','services','inventory','wega','cash','mechanic']:isMechanic()?['home','mechanic','inventory','vehicles','wega']:['inventory','wega'];"),
+            ("function showApp(){currentUser=currentMechanic();$('#auth-screen').hidden=true;$('.app-shell').style.display='grid';updateProfileAvatar();applyRoleAccess();view='mechanic';render();updateConnectionStatus();}",
+             "function showApp(){currentUser=currentMechanic();$('#auth-screen').hidden=true;$('.app-shell').style.display='grid';updateProfileAvatar();applyRoleAccess();view='home';render();updateConnectionStatus();}"),
+            ("!['mechanic','inventory','wega'].includes(b.dataset.view)",
+             "!['home','mechanic','inventory','vehicles'].includes(b.dataset.view)"),
+            ("const titles={dashboard:'Resumen general',vehicles:'Vehículos',clients:'Clientes',services:'Servicios',inventory:'Inventario',wega:'Catálogos multimarca',cash:'Caja y movimientos',mechanic:'Órdenes de taller'};",
+             "const titles={home:'Inicio',dashboard:'Resumen general',vehicles:'Vehículos',clients:'Clientes',services:'Servicios',inventory:'Stock',wega:'Stock y catálogo WEGA',cash:'Caja y movimientos',mechanic:'Órdenes'};"),
+            ("function nav(){document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#page-title').textContent=view==='inventory'?'Catálogo de productos':view==='mechanic'?'Órdenes de reparación':titles[view];}",
+             "function nav(){document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#page-title').textContent=view==='inventory'?'Stock':view==='mechanic'?'Órdenes':titles[view];}"),
+            ("function shell(html){$('#content').innerHTML=html;nav();}",
+             "function shell(html){$('#content').innerHTML=html;document.body.classList.toggle('mechanic-home-mode',!!$('#content .mechanic-home'));nav();}"),
+            ("function render(){if(view==='dashboard')dashboard();else if(view==='wega')wegaCatalog();else if(view==='mechanic')mechanicOrdersView();else listView();}",
+             "function render(){if(view==='home')mechanicHomeView();else if(view==='dashboard')dashboard();else if(view==='wega')wegaCatalog();else if(view==='mechanic')mechanicOrdersView();else listView();}")
+          ]
+          for old,new in patches:
+              if old not in js: raise SystemExit("No se encontró parche esperado: "+old[:90])
+              js=js.replace(old,new,1)
+
+          home=r'''function mechanicHomeView(){
+            shell(`<section class="mechanic-home">
+              <header class="mh-header">
+                <div class="mh-brand"><img src="/icons/icon-512.png" alt="Logo oficial Lubricenter"><div><b>LUBRICENTER</b><small>MECÁNICO · PANEL DE TRABAJO</small></div></div>
+                <span class="mh-status">● DATOS LOCALES</span>
+              </header>
+              <section class="mh-welcome">
+                <span class="mh-eyebrow">TU JORNADA, BAJO CONTROL</span>
+                <h2>Hola, Mecánico</h2>
+                <p>Stock, aplicaciones y órdenes. También sin conexión.</p>
+                <button type="button" class="mh-new-order" data-mo-new>＋ NUEVA ORDEN DE TRABAJO</button>
+              </section>
+              <button type="button" class="mh-stock-card" data-view="wega">
+                <strong>Stock y catálogo WEGA</strong>
+                <p>Buscá por código, producto o vehículo</p>
+                <span>CONSULTAR CATÁLOGO <span aria-hidden="true">→</span></span>
+              </button>
+            </section>`);
+          }
+          '''
+          if "function mechanicOrdersView(){" not in js: raise SystemExit("No se encontró mechanicOrdersView")
+          js=js.replace("function mechanicOrdersView(){",home+"\\nfunction mechanicOrdersView(){",1)
+          app_file.write_text(js)
+
+          css=web/"styles.css"
+          css.write_text(css.read_text()+r"""
+
+          /* Lubricenter Mecánico 1.8.8.36 · Figma aprobado · mobile-first */
+          :root{--bg:#f4f6fa;--panel:#fff;--panel2:#fff;--line:#dce7f7;--muted:#718096;--text:#142b52;--accent:#1769ff;--accent2:#00d7f5;--amber:#f2a93b;--red:#e45b64}
+          html,body{min-height:100%;background:#f4f6fa;color:#142b52}
+          body{font-family:'DM Sans',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+          .app-shell{background:#f4f6fa}
+          .sidebar{background:#fff;border-right:1px solid #dce7f7}
+          .main{background:#f4f6fa}
+          .topbar{background:rgba(244,246,250,.94);border-bottom:1px solid #dce7f7;color:#142b52}
+          .topbar h1{color:#142b52}
+          .eyebrow{color:#718096}
+          .panel,.stat-card{background:#fff;border:1px solid #dce7f7;border-radius:18px;box-shadow:0 4px 14px rgba(20,46,82,.06);color:#142b52}
+          .welcome{background:linear-gradient(100deg,#1769ff,#6547f5);border:1px solid #4d9bff;border-radius:26px;box-shadow:0 8px 22px rgba(15,41,82,.1)}
+          .welcome h2,.welcome p{color:#fff}
+          .save-btn,.primary{background:linear-gradient(100deg,#1769ff,#6547f5);border:0;color:#fff;box-shadow:0 5px 14px rgba(23,105,255,.16)}
+          input,select,textarea{background:#fff;color:#142b52;border:1px solid #dce7f7;border-radius:12px}
+          input::placeholder,textarea::placeholder{color:#8b9bb3}
+          .nav-item{color:#718096;border:0;border-radius:15px;transition:background .18s ease,color .18s ease,transform .18s ease}
+          .nav-item.active{background:#eaf2ff;color:#1768d5;box-shadow:none}
+          .nav-item .nav-icon{display:grid;place-items:center;width:24px;height:24px}
+          .nav-item .nav-label{display:block;width:auto;font-size:10px;line-height:1.1}
+          .nav-icon-svg{display:block}
+          .brand-logo{max-height:52px;object-fit:contain}
+          .mechanic-home{width:100%;max-width:390px;min-height:calc(100dvh - 120px);margin:0 auto;display:flex;flex-direction:column;align-items:stretch;gap:18px}
+          .mh-header{height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+          .mh-brand{display:flex;align-items:center;gap:8px;min-width:0}
+          .mh-brand img{width:42px;height:42px;object-fit:contain;border-radius:8px;flex:0 0 42px}
+          .mh-brand div{display:flex;flex-direction:column;gap:2px;white-space:nowrap}
+          .mh-brand b{font-size:13px;line-height:17px;color:#42b9ff;letter-spacing:.3px}
+          .mh-brand small{font-size:8px;line-height:10px;color:#93a9c3;font-weight:600;letter-spacing:.2px}
+          .mh-status{background:#e7f8f0;border:1px solid #c9efdc;color:#16734a;border-radius:18px;padding:7px 9px;font-size:9px;font-weight:700;white-space:nowrap}
+          .mh-welcome{background:linear-gradient(105deg,#1769ff,#6547f5);border:1px solid #4d9bff;border-radius:26px;padding:18px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;box-shadow:0 8px 22px rgba(15,41,82,.1)}
+          .mh-eyebrow{font-size:9px;line-height:12px;font-weight:700;letter-spacing:.5px;color:#dcebff}
+          .mh-welcome h2{font-size:26px;line-height:34px;font-weight:800;margin:0;color:#fff}
+          .mh-welcome p{font-size:12px;line-height:16px;margin:0 0 2px;color:#eaf4ff}
+          .mh-new-order{height:44px;min-width:202px;padding:0 14px;border:0;border-radius:15px;background:#00d7f5;color:#07315d;font-size:12px;font-weight:800;box-shadow:0 5px 12px rgba(5,26,71,.16);transition:transform .18s ease,filter .18s ease}
+          .mh-new-order:active,.mh-stock-card:active{transform:scale(.985)}
+          .mh-stock-card{width:100%;background:#fff;border:1px solid #bbd5ff;border-radius:20px;padding:15px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;box-shadow:0 4px 14px rgba(20,46,82,.07);transition:transform .18s ease,border-color .18s ease}
+          .mh-stock-card strong{font-size:16px;line-height:21px;color:#142b52}
+          .mh-stock-card p{font-size:11px;line-height:14px;color:#526b91;margin:0}
+          .mh-stock-card>span{font-size:11px;line-height:14px;color:#1769ff;font-weight:800;margin-top:2px}
+          body.mechanic-home-mode .topbar{display:none}
+          body.mechanic-home-mode .content{max-width:430px;padding:28px 20px calc(112px + env(safe-area-inset-bottom))}
+          @media(max-width:700px){
+            .app-shell{display:block;min-height:100dvh}
+            .sidebar{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:60;height:auto;min-height:0;padding:8px 20px calc(12px + env(safe-area-inset-bottom));border:0;background:transparent;box-shadow:none}
+            .sidebar .brand,.sidebar .side-label,.sidebar-bottom{display:none!important}
+            #nav{width:100%;max-width:430px;margin:0 auto;display:flex;justify-content:space-around;align-items:center;gap:4px;padding:8px;background:#fff;border:1px solid #dce7f7;border-radius:22px;box-shadow:0 5px 16px rgba(23,46,79,.1)}
+            .nav-item{flex:1 1 0;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;border-radius:15px;font-size:10px;text-align:center}
+            .nav-item .nav-icon{width:24px;height:24px}
+            .nav-item .nav-label{font-size:10px}
+            .topbar{position:sticky;top:0;z-index:35;height:72px;padding:0 20px;background:rgba(244,246,250,.94);backdrop-filter:blur(16px)}
+            .topbar:before{content:'';display:block;width:36px;height:36px;flex:0 0 36px;margin-right:10px;background:url('/icons/icon-192.png') center/contain no-repeat}
+            .content{padding:18px 20px calc(112px + env(safe-area-inset-bottom))}
+            body.mechanic-home-mode .content{padding:28px 20px calc(112px + env(safe-area-inset-bottom))}
+          }
+          @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+          """)
+          PY
+
+      - name: Validate Figma mechanic navigation and UI
+        shell: bash
+        run: |
+          PROJECT="${{ steps.project.outputs.project_dir }}"
+          WEB="$PROJECT/app/src/main/assets/www"
+          node --check "$WEB/app.js"
+          grep -q 'function mechanicHomeView()' "$WEB/app.js"
+          grep -q "view='home'" "$WEB/app.js"
+          grep -q 'data-view="home"' "$WEB/index.html"
+          grep -q 'data-view="mechanic"' "$WEB/index.html"
+          grep -q 'data-view="inventory"' "$WEB/index.html"
+          grep -q 'data-view="vehicles"' "$WEB/index.html"
+          grep -q 'MECÁNICO · PANEL DE TRABAJO' "$WEB/app.js"
+          test -f "$WEB/icons/ui/LUCIDE-LICENSE.txt"
+          ! grep -Eqi 'Caja y movimientos|Compras|Administración|Margen|Costo unitario' "$WEB/index.html"
+          echo "Inicio compacto, navegación SVG de cuatro destinos y permisos Mecánico verificados."
       - name: Bundle licensed vehicle photos for first-install offline use
         shell: bash
         run: |
@@ -307,7 +470,7 @@ jobs:
               rel=f"assets/vehicle-photos/{slug}{suffix}"
               target=web/rel
               target.parent.mkdir(parents=True,exist_ok=True)
-              req=Request(url,headers={"User-Agent":"Mozilla/5.0 (compatible; LubricenterAndroid/1.8.8.35; https://github.com/fserravalle-gif/lubricenter-mecanico-)","Accept":"image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8","Referer":"https://commons.wikimedia.org/"})
+              req=Request(url,headers={"User-Agent":"Mozilla/5.0 (compatible; LubricenterAndroid/1.8.8.36; https://github.com/fserravalle-gif/lubricenter-mecanico-)","Accept":"image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8","Referer":"https://commons.wikimedia.org/"})
               last_error=None
               for attempt in range(5):
                   try:
@@ -425,7 +588,7 @@ jobs:
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Lubricenter-Mecanico-Android-1.8.8.35-WEGA-fotos-offline
+          name: Lubricenter-Mecanico-Android-1.8.8.36-Figma-iPhone
           path: ${{ steps.project.outputs.project_dir }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
