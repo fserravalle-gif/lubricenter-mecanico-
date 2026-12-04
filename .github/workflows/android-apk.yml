@@ -40,8 +40,8 @@ jobs:
           project = Path(sys.argv[1])
           gradle_file = project / "app/build.gradle"
           gradle_text = gradle_file.read_text()
-          gradle_text, code_count = re.subn(r'(?m)^(\s*versionCode\s*(?:=\s*)?)18829\b', r'\g<1>18834', gradle_text, count=1)
-          gradle_text, name_count = re.subn(r'(?m)^(\s*versionName\s*(?:=\s*)?["\'])1\.8\.8\.29(["\'])', r'\g<1>1.8.8.34\g<2>', gradle_text, count=1)
+          gradle_text, code_count = re.subn(r'(?m)^(\s*versionCode\s*(?:=\s*)?)18829\b', r'\g<1>18835', gradle_text, count=1)
+          gradle_text, name_count = re.subn(r'(?m)^(\s*versionName\s*(?:=\s*)?["\'])1\.8\.8\.29(["\'])', r'\g<1>1.8.8.35\g<2>', gradle_text, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit(f"Versión inesperada: versionCode={code_count}, versionName={name_count}")
           gradle_file.write_text(gradle_text)
@@ -87,7 +87,7 @@ jobs:
           html = html_file.read_text()
           html = html.replace(
               "Lubricenter · Mecánico 1.8.8.27 · Fotos curadas offline · 2010–2027",
-              "Lubricenter · Mecánico 1.8.8.34 · Fotos curadas offline · 2010–2027"
+              "Lubricenter · Mecánico 1.8.8.35 · Fotos curadas offline · 2010–2027"
           )
           html = html.replace(
               'data-view="mechanic"><span>▣</span> Órdenes de reparación',
@@ -225,7 +225,7 @@ jobs:
 
           css=project/"app/src/main/assets/www/styles.css"
           css.write_text(css.read_text()+r"""
-          /* Lubricenter Mecánico 1.8.8.34 · azul noche y acento eléctrico sutil */
+          /* Lubricenter Mecánico 1.8.8.35 · azul noche y acento eléctrico sutil */
           :root{--bg:#07111f;--panel:#0d1b2b;--panel2:#10243a;--line:#1e3b59;--muted:#91a9c2;--text:#edf7ff;--accent:#25a9ff;--accent2:#39d6cf}
           body{background:radial-gradient(ellipse at 10% 0%,rgba(20,112,190,.16),transparent 38%),radial-gradient(ellipse at 92% 90%,rgba(0,209,199,.08),transparent 34%),#07111f;color:var(--text)}
           .sidebar{background:linear-gradient(180deg,#0a1b2f,#071220);border-right:1px solid rgba(72,160,220,.2)}
@@ -241,6 +241,67 @@ jobs:
           """)
           PY
 
+      - name: Bundle licensed vehicle photos for first-install offline use
+        shell: bash
+        run: |
+          python3 - "${{ steps.project.outputs.project_dir }}" <<'PY'
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlparse
+          import json, re, sys, time
+          project=Path(sys.argv[1])
+          web=project/"app/src/main/assets/www"
+          module=web/"vehicle-photo-library.mjs"
+          source=module.read_text()
+          matches=list(re.finditer(r" '([^']+)':\{\n(.*?)\n \},",source,re.S))
+          entries=[]
+          for match in matches:
+              key,block=match.group(1),match.group(2)
+              def field(name):
+                  found=re.search(r"\b"+re.escape(name)+r":'([^']*)'",block)
+                  return found.group(1) if found else ""
+              meta={name:field(name) for name in ("make","model","title","image_url","author","license","license_url","attribution","source_page_url")}
+              year=re.search(r"\byear:(\d+)",block)
+              meta["year"]=int(year.group(1)) if year else None
+              if not all((meta["make"],meta["model"],meta["title"],meta["image_url"],meta["author"],meta["license"],meta["license_url"],meta["source_page_url"],meta["year"])):
+                  raise SystemExit("Metadatos incompletos en referencia: "+key)
+              if meta["make"] not in ("Toyota","Fiat","Ford","Chevrolet","Nissan","Peugeot","Mercedes-Benz"):
+                  raise SystemExit("Marca fuera del alcance: "+meta["make"])
+              if not 2010 <= meta["year"] <= 2027:
+                  raise SystemExit("Año fuera del alcance: "+key)
+              if not re.match(r"^(CC0(?:\s*1\.0)?|Public domain|CC BY(?:-SA)?\s*(?:1\.0|2\.0|2\.5|3\.0|4\.0))$",meta["license"],re.I):
+                  raise SystemExit("Licencia no permitida: "+meta["license"])
+              url=meta["image_url"]
+              parsed=urlparse(url)
+              suffix=Path(parsed.path).suffix.lower()
+              if suffix not in (".jpg",".jpeg",".png",".webp"):
+                  raise SystemExit("Formato de imagen no admitido: "+url)
+              slug=re.sub(r"[^a-z0-9]+","-",key.lower()).strip("-")
+              rel=f"assets/vehicle-photos/{slug}{suffix}"
+              target=web/rel
+              target.parent.mkdir(parents=True,exist_ok=True)
+              req=Request(url,headers={"User-Agent":"Lubricenter-Android/1.8.8.35 (licensed offline vehicle photo bundle)","Accept":"image/*"})
+              with urlopen(req,timeout=45) as response:
+                  mime=response.headers.get_content_type()
+                  data=response.read(8*1024*1024+1)
+              if not mime.startswith("image/") or not data or len(data)>8*1024*1024:
+                  raise SystemExit("Descarga inválida o superior a 8 MB: "+key)
+              target.write_bytes(data)
+              meta["local_path"]="/"+rel
+              meta["file"]=rel
+              meta["bytes"]=len(data)
+              entries.append(meta)
+              source=source[:match.start()]+match.group(0).replace("image_url:'"+meta["image_url"]+"',","image_url:'"+meta["image_url"]+"',\n  local_path:'"+meta["local_path"]+"',")+source[match.end():]
+              print(f"OK {key}: {len(data)} bytes · {meta['license']}")
+              time.sleep(.15)
+          if len(entries)!=17:
+              raise SystemExit(f"Se esperaban 17 referencias curadas; se encontraron {len(entries)}")
+          module.write_text(source)
+          manifest=web/"vehicle-photo-manifest.json"
+          manifest.write_text(json.dumps({"source":"Wikimedia Commons","offline_packaged":True,"photos":entries},ensure_ascii=False,indent=2)+"\n")
+          print(f"Paquete fotográfico local completo: {len(entries)} fotos con licencia y atribución.")
+          PY
+
       - name: Validate mechanic scope, local storage, and no screenshot workflow
         shell: bash
         run: |
@@ -253,6 +314,9 @@ jobs:
           grep -q 'https://www.wega.com.ar/catalogo' "$PROJECT/app/src/main/java/com/lubricenter/mecanico/WegaActivity.java"
           ! grep -Eqi 'onWegaScreenshot|wega-capture|captura de pantalla' "$WEB/app.js"
           grep -q 'sanitizeForMechanic' "$WEB/app.js"
+          test "$(find "$WEB/assets/vehicle-photos" -type f | wc -l)" -eq 17
+          test "$(grep -c '"file": "assets/vehicle-photos/' "$WEB/vehicle-photo-manifest.json")" -eq 17
+          grep -q "local_path" "$WEB/vehicle-photo-library.mjs"
           grep -q 'android:name=".WegaActivity"' "$PROJECT/app/src/main/AndroidManifest.xml"
           echo "Validación estática aprobada: persistencia local, WEGA oficial, rol Mecánico y capturas deshabilitadas."
 
@@ -295,7 +359,7 @@ jobs:
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Lubricenter-Mecanico-Android-1.8.8.34-WEGA-integrado
+          name: Lubricenter-Mecanico-Android-1.8.8.35-WEGA-fotos-offline
           path: ${{ steps.project.outputs.project_dir }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
