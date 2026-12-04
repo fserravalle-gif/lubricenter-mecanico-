@@ -39,6 +39,15 @@ jobs:
           from pathlib import Path
           import sys
           project = Path(sys.argv[1])
+          import re
+          gradle_file = project / "app/build.gradle"
+          gradle_text = gradle_file.read_text()
+          gradle_text, code_count = re.subn(r'(?m)^(\s*versionCode\s*(?:=\s*)?)18829\b', r'\g<1>18830', gradle_text, count=1)
+          gradle_text, name_count = re.subn(r'(?m)^(\s*versionName\s*(?:=\s*)?["\'])1\.8\.8\.29(["\'])', r'\g<1>1.8.8.30\g<2>', gradle_text, count=1)
+          if code_count != 1 or name_count != 1:
+              raise SystemExit(f"No se pudo incrementar la versión Android: versionCode={code_count}, versionName={name_count}")
+          gradle_file.write_text(gradle_text)
+          print("Versión Android incrementada a 1.8.8.30 / 18830")
           main = project / "app/src/main/java/com/lubricenter/mecanico/MainActivity.java"
           source = main.read_text()
           source = source.replace(
@@ -114,7 +123,7 @@ jobs:
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Lubricenter-Mecanico-Android-1.8.8.29-beta-webview-fix
+          name: Lubricenter-Mecanico-Android-1.8.8.30-beta-webview-fix
           path: ${{ steps.project.outputs.project_dir }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
