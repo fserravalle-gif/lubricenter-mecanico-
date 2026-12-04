@@ -228,12 +228,19 @@ jobs:
           set -euo pipefail
           sdkmanager 'build-tools;35.0.0' >/dev/null
           BT="$ANDROID_HOME/build-tools/35.0.0"
-          zip -q -u artifact/app-debug.apk stage/assets/www/app.js stage/assets/www/styles.css stage/assets/www/index.html
+          (cd stage && zip -q -u ../artifact/app-debug.apk assets/www/app.js assets/www/styles.css assets/www/index.html)
           "$BT/zipalign" -f 4 artifact/app-debug.apk stage/aligned.apk
           keytool -genkeypair -v -keystore stage/lubricenter-beta.keystore -storepass android -keypass android -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
           "$BT/apksigner" sign --ks stage/lubricenter-beta.keystore --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out Lubricenter-Mecanico-Android-Beta-Reparada.apk stage/aligned.apk
           "$BT/apksigner" verify --verbose Lubricenter-Mecanico-Android-Beta-Reparada.apk
           unzip -t Lubricenter-Mecanico-Android-Beta-Reparada.apk >/dev/null
+          unzip -p Lubricenter-Mecanico-Android-Beta-Reparada.apk assets/www/app.js > stage/final-app.js
+          grep -Fq 'let currentUser=null;' stage/final-app.js
+          grep -Fq 'const isOwner=()=>false;' stage/final-app.js
+          grep -Fq "const isMechanic=()=>currentUser?.role==='mechanic';" stage/final-app.js
+          grep -Fq 'lc-workspace' stage/final-app.js
+          ! grep -Fq 'PANEL DE CONTROL' <(unzip -p Lubricenter-Mecanico-Android-Beta-Reparada.apk assets/www/index.html)
+          echo "APK final contiene la interfaz y los permisos reparados."
           sha256sum Lubricenter-Mecanico-Android-Beta-Reparada.apk
           ls -lh Lubricenter-Mecanico-Android-Beta-Reparada.apk
 
