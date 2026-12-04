@@ -255,6 +255,7 @@ jobs:
           source=module.read_text()
           matches=list(re.finditer(r" '([^']+)':\{\n(.*?)\n \},",source,re.S))
           entries=[]
+          replacements=[]
           for match in matches:
               key,block=match.group(1),match.group(2)
               def field(name):
@@ -291,11 +292,13 @@ jobs:
               meta["file"]=rel
               meta["bytes"]=len(data)
               entries.append(meta)
-              source=source[:match.start()]+match.group(0).replace("image_url:'"+meta["image_url"]+"',","image_url:'"+meta["image_url"]+"',\n  local_path:'"+meta["local_path"]+"',")+source[match.end():]
+              replacements.append((match.start(),match.end(),match.group(0).replace("image_url:'"+meta["image_url"]+"',","image_url:'"+meta["image_url"]+"',\n  local_path:'"+meta["local_path"]+"',")))
               print(f"OK {key}: {len(data)} bytes · {meta['license']}")
               time.sleep(.15)
           if len(entries)!=17:
               raise SystemExit(f"Se esperaban 17 referencias curadas; se encontraron {len(entries)}")
+          for start,end,replacement in reversed(replacements):
+              source=source[:start]+replacement+source[end:]
           module.write_text(source)
           manifest=web/"vehicle-photo-manifest.json"
           manifest.write_text(json.dumps({"source":"Wikimedia Commons","offline_packaged":True,"photos":entries},ensure_ascii=False,indent=2)+"\n")
