@@ -272,16 +272,15 @@ jobs:
           js=app.read_text()
           # El HTML aprobado se restaura desde una base anterior sin las primitivas de rol.
           # Sin ellas el módulo falla al iniciar y queda visible el dashboard estático.
-          role_boundary = """
-// Límite duro de esta compilación: solo Mecánico.
-let currentUser = null;
-const isOwner = () => false;
-const isMechanic = () => currentUser?.role === 'mechanic';
-const allowedViews = () => isMechanic() ? ['mechanic', 'inventory'] : [];
-function requireOwner(message = 'Función exclusiva del propietario.') { toast(message); return false; }
-"""
+          role_boundary = "\n// Límite duro: compilación exclusiva Mecánico.\nlet currentUser = null;\nconst isOwner = () => false;\nconst isMechanic = () => currentUser?.role === 'mechanic';\nconst allowedViews = () => isMechanic() ? ['mechanic', 'inventory'] : [];\nfunction requireOwner(message = 'Función exclusiva del propietario.') { toast(message); return false; }\n"
           if not re.search(r'(?m)^let\s+currentUser\s*=', js):
-              anchor = re.search(r'(?m)^let db=.*?;\s*          js,count=re.subn(r"let pendingWegaCaptureProductId=null;\n.*?window\.lubricenterBridge\?\.onWegaScreenshot\?\.\(dataUrl=>openWegaCaptureSaveDialog\(dataUrl\)\);\n","",js,count=1,flags=re.S)
+              anchor = re.search(r'(?m)^let db=.*;$', js)
+              if not anchor:
+                  raise SystemExit('No se encontró la declaración de base local para insertar el límite de rol')
+              js = js[:anchor.end()] + role_boundary + js[anchor.end():]
+          else:
+              raise SystemExit('El origen ya declara currentUser: revisar para evitar duplicados')
+          js,count=re.subn(r"let pendingWegaCaptureProductId=null;\n.*?window\.lubricenterBridge\?\.onWegaScreenshot\?\.\(dataUrl=>openWegaCaptureSaveDialog\(dataUrl\)\);\n","",js,count=1,flags=re.S)
           if count!=1: raise SystemExit("No se pudo retirar el módulo de captura WEGA")
           js,buttons=re.subn(r'<button type="button" class="text-btn" data-wega-capture="\$\{p\.id\}">Abrir WEGA para capturar este producto</button>',"",js)
           js,handlers=re.subn(r"let capture=e\.target\.closest\('\[data-wega-capture\]'\);if\(capture\)\{.*?return\}","",js,count=1)
