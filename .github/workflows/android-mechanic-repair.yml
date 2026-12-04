@@ -47,7 +47,7 @@ jobs:
           if not any(token in js for token in ('const isMechanic=','let isMechanic=','var isMechanic=','function isMechanic(')):
               declarations.append("const isMechanic=()=>currentUser?.role==='mechanic';")
           if not any(token in js for token in ('const allowedViews=','let allowedViews=','var allowedViews=','function allowedViews(')):
-              declarations.append("const allowedViews=()=>['mechanic','inventory'];")
+              declarations.append("let allowedViews=()=>['mechanic','inventory'];")
           if not any(token in js for token in ('function requireOwner(','const requireOwner=','let requireOwner=','var requireOwner=')):
               declarations.append("function requireOwner(message='Función exclusiva del propietario.'){toast(message);return false;}")
           if declarations:
