@@ -348,7 +348,7 @@ jobs:
           }
           '''
           if "function mechanicOrdersView(){" not in js: raise SystemExit("No se encontró mechanicOrdersView")
-          js=js.replace("function mechanicOrdersView(){",home+"\\nfunction mechanicOrdersView(){",1)
+          js=js.replace("function mechanicOrdersView(){",home+"\nfunction mechanicOrdersView(){",1)
           app_file.write_text(js)
 
           css=web/"styles.css"
