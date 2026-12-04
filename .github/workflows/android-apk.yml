@@ -44,7 +44,15 @@ jobs:
           gradle_text, name_count = re.subn(r'(?m)^(\s*versionName\s*(?:=\s*)?["\'])1\.8\.8\.29(["\'])', r'\g<1>1.8.8.36\g<2>', gradle_text, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit(f"Versión inesperada: versionCode={code_count}, versionName={name_count}")
+          if "applicationIdSuffix '.beta'" not in gradle_text:
+              raise SystemExit("No se encontró el sufijo beta original para aislar la instalación")
+          gradle_text=gradle_text.replace("applicationIdSuffix '.beta'; versionNameSuffix '-beta'","applicationIdSuffix '.beta36'; versionNameSuffix '-beta36'",1)
           gradle_file.write_text(gradle_text)
+
+          manifest_file=project/"app/src/main/AndroidManifest.xml"
+          manifest_text=manifest_file.read_text()
+          manifest_text=manifest_text.replace('android:label="Lubricenter Mecánico"','android:label="Lubricenter Mecánico · Beta 1.8.8.36"',1)
+          manifest_file.write_text(manifest_text)
 
           main = project / "app/src/main/java/com/lubricenter/mecanico/MainActivity.java"
           source = main.read_text()
