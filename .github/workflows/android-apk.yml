@@ -435,6 +435,8 @@ jobs:
           grep -q 'data-view="inventory"' "$WEB/index.html"
           grep -q 'data-view="vehicles"' "$WEB/index.html"
           grep -q 'MECÁNICO · PANEL DE TRABAJO' "$WEB/app.js"
+          grep -Fq "applicationIdSuffix '.beta36'" "$PROJECT/app/build.gradle"
+          grep -Fq 'android:label="Lubricenter Mecánico · Beta 1.8.8.36"' "$PROJECT/app/src/main/AndroidManifest.xml"
           test -f "$WEB/icons/ui/LUCIDE-LICENSE.txt"
           ! grep -Eqi 'Caja y movimientos|Compras|Administración|Margen|Costo unitario' "$WEB/index.html"
           echo "Inicio compacto, navegación SVG de cuatro destinos y permisos Mecánico verificados."
