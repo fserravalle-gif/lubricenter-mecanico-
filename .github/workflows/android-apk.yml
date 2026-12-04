@@ -325,7 +325,12 @@ jobs:
              "function render(){if(view==='home')mechanicHomeView();else if(view==='dashboard')dashboard();else if(view==='wega')wegaCatalog();else if(view==='mechanic')mechanicOrdersView();else listView();}")
           ]
           for old,new in patches:
-              if old not in js: raise SystemExit("No se encontró parche esperado: "+old[:90])
+              if old not in js and old.startswith("const allowedViews"):
+                  js,count=re.subn(r"const allowedViews=.*?;",lambda _:new,js,count=1)
+                  if count!=1: raise SystemExit("No se encontró la definición de permisos del Mecánico")
+                  continue
+              if old not in js:
+                  raise SystemExit("No se encontró parche esperado: "+old[:90])
               js=js.replace(old,new,1)
 
           home=r'''function mechanicHomeView(){
