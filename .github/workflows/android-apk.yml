@@ -1,11 +1,18 @@
 name: Build Lubricenter Android APK
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip'
+      - '.github/workflows/android-apk.yml'
+      - 'branding/lubricenter-icono-app-256.webp'
   push:
     branches: [ main ]
     paths:
       - 'Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip'
       - '.github/workflows/android-apk.yml'
+      - 'branding/lubricenter-icono-app-256.webp'
 
 permissions:
   contents: read
@@ -30,6 +37,52 @@ jobs:
           test -f "$PROJECT_DIR/settings.gradle"
           test -f "$PROJECT_DIR/app/build.gradle"
           echo "project_dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+
+      - name: Apply official Lubricenter Android launcher icon
+        shell: bash
+        run: |
+          python3 - "${{ steps.project.outputs.project_dir }}" "$GITHUB_WORKSPACE/branding/lubricenter-icono-app-256.webp" <<'PY'
+          from pathlib import Path
+          import sys, shutil
+          project = Path(sys.argv[1])
+          icon = Path(sys.argv[2])
+          if not icon.is_file():
+              raise SystemExit("No se encontró el icono oficial versionado")
+          res = project / "app/src/main/res"
+          if not res.is_dir():
+              raise SystemExit("No existe app/src/main/res en el proyecto Android")
+          folders = sorted(p for p in res.glob("mipmap-*") if p.is_dir())
+          if not folders:
+              folders = [res / "mipmap-mdpi"]
+              folders[0].mkdir(parents=True, exist_ok=True)
+          for folder in folders:
+              for name in ("ic_launcher.png", "ic_launcher.jpg", "ic_launcher.webp", "ic_launcher.xml",
+                           "ic_launcher_round.png", "ic_launcher_round.jpg", "ic_launcher_round.webp", "ic_launcher_round.xml"):
+                  old = folder / name
+                  if old.exists():
+                      old.unlink()
+              shutil.copy2(icon, folder / "ic_launcher.webp")
+              shutil.copy2(icon, folder / "ic_launcher_round.webp")
+          # Retirar el adaptive XML heredado para que Android use el recurso oficial
+          # completo, sin recortes automáticos que alteren el logotipo.
+          for folder in res.glob("mipmap-anydpi-v26"):
+              for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+                  old = folder / name
+                  if old.exists():
+                      old.unlink()
+          manifest = project / "app/src/main/AndroidManifest.xml"
+          if not manifest.is_file():
+              raise SystemExit("No se encontró AndroidManifest.xml")
+          content = manifest.read_text()
+          if 'android:icon=' not in content:
+              raise SystemExit("El manifest no declara android:icon; no se puede verificar el icono de inicio")
+          if 'android:roundIcon=' not in content:
+              content = content.replace('android:icon=', 'android:roundIcon="@mipmap/ic_launcher_round"\\n        android:icon=', 1)
+              manifest.write_text(content)
+          if not any((folder / "ic_launcher.webp").is_file() for folder in folders):
+              raise SystemExit("No se pudo instalar el icono oficial en recursos mipmap")
+          print("Icono oficial Lubricenter instalado en mipmap para launcher normal y redondo.")
+          PY
 
       - name: Restore approved web interface and Android asset loading
         shell: bash
