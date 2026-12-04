@@ -44,7 +44,6 @@ jobs:
               declarations.append("let currentUser=null;")
           if not any(token in js for token in ('let vehiclePhotoWarmup','var vehiclePhotoWarmup','const vehiclePhotoWarmup')):
               declarations.append('let vehiclePhotoWarmup={running:false,done:0,total:0};')
-              declarations.append("let currentUser=null;")
           if not any(token in js for token in ('const isOwner=','let isOwner=','var isOwner=','function isOwner(')):
               declarations.append("const isOwner=()=>false;")
           if not any(token in js for token in ('const isMechanic=','let isMechanic=','var isMechanic=','function isMechanic(')):
