@@ -52,9 +52,21 @@ jobs:
       - name: Install Android SDK platform 35
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
 
+      - name: Normalize Kotlin standard library dependencies
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/kotlin-compat.init.gradle" <<'GRADLE'
+          allprojects {
+            configurations.configureEach {
+              exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+              exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+            }
+          }
+          GRADLE
+
       - name: Build installable beta APK
         shell: bash
-        run: gradle --no-daemon -p "${{ steps.project.outputs.project_dir }}" :app:assembleDebug
+        run: gradle --no-daemon --init-script "$RUNNER_TEMP/kotlin-compat.init.gradle" -p "${{ steps.project.outputs.project_dir }}" :app:assembleDebug
 
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
