@@ -41,6 +41,8 @@ jobs:
           # merely as words mentioned in comments or call sites.
           declarations=[]
           if not any(token in js for token in ('let currentUser','var currentUser','const currentUser')):
+          if not any(token in js for token in ('let vehiclePhotoWarmup','var vehiclePhotoWarmup','const vehiclePhotoWarmup')):
+              declarations.append('let vehiclePhotoWarmup={running:false,done:0,total:0};')
               declarations.append("let currentUser=null;")
           if not any(token in js for token in ('const isOwner=','let isOwner=','var isOwner=','function isOwner(')):
               declarations.append("const isOwner=()=>false;")
