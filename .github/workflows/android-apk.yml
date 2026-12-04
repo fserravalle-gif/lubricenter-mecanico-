@@ -27,7 +27,7 @@ jobs:
           unzip -t "$ARCHIVE"
           mkdir -p "$RUNNER_TEMP/lubricenter-project"
           unzip -q "$ARCHIVE" -d "$RUNNER_TEMP/lubricenter-project"
-          PROJECT_DIR="$RUNNER_TEMP/lubricenter-project/Lubricenter-Android-Nativo-1.8.8.31"
+          PROJECT_DIR="$RUNNER_TEMP/lubricenter-project/Lubricenter-Android-Nativo-1.8.8.29"
           test -f "$PROJECT_DIR/settings.gradle"
           test -f "$PROJECT_DIR/app/build.gradle"
           echo "project_dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
@@ -42,12 +42,12 @@ jobs:
           import re
           gradle_file = project / "app/build.gradle"
           gradle_text = gradle_file.read_text()
-          gradle_text, code_count = re.subn(r'(?m)^(\s*versionCode\s*(?:=\s*)?)18831\b', r'\g<1>18830', gradle_text, count=1)
+          gradle_text, code_count = re.subn(r'(?m)^(\s*versionCode\s*(?:=\s*)?)18829\b', r'\g<1>18831', gradle_text, count=1)
           gradle_text, name_count = re.subn(r'(?m)^(\s*versionName\s*(?:=\s*)?["\'])1\.8\.8\.29(["\'])', r'\g<1>1.8.8.31\g<2>', gradle_text, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit(f"No se pudo incrementar la versión Android: versionCode={code_count}, versionName={name_count}")
           gradle_file.write_text(gradle_text)
-          print("Versión Android incrementada a 1.8.8.31 / 18830")
+          print("Versión Android incrementada a 1.8.8.31 / 18831")
           main = project / "app/src/main/java/com/lubricenter/mecanico/MainActivity.java"
           source = main.read_text()
           source = source.replace(
@@ -82,70 +82,116 @@ jobs:
           main.write_text(source)
           print("MainActivity actualizado: URLs /... ahora se sirven desde assets/www/")
 
-          # Ajustes visuales tablet-first y reducción de ruido en el panel.
+          # Aplicar la dirección visual aprobada: futurista, luminosa y sutil.
           www = project / "app/src/main/assets/www"
           css_file = www / "styles.css"
-          js_file = www / "app.js"
-          if not css_file.exists() or not js_file.exists():
-              raise SystemExit("No se encontraron styles.css/app.js dentro de app/src/main/assets/www")
-          js = js_file.read_text()
-          income_card = '<article class="stat-card"><div class="stat-top"><span>Ingresos del mes</span><i>$</i></div><strong>${money(income)}</strong><small>Según movimientos de caja</small></article>'
-          js, income_count = js.replace(income_card, ""), js.count(income_card)
-          if income_count != 1:
-              raise SystemExit(f"No se pudo compactar el resumen: tarjeta de ingresos encontrada {income_count} veces")
-          extra_action = '<button class="quick-action" data-new="client"><span>♙</span><div><b>Nuevo cliente</b><small>Guardar contacto</small></div></button>'
-          js, action_count = js.replace(extra_action, ""), js.count(extra_action)
-          if action_count != 1:
-              raise SystemExit(f"No se pudo compactar el resumen: acceso Nuevo cliente encontrado {action_count} veces")
-          js_file.write_text(js)
-          print("Panel simplificado: 4 indicadores y 2 acciones directas; caja y clientes siguen en sus secciones.")
-
+          html_file = www / "index.html"
+          if not css_file.exists() or not html_file.exists():
+              raise SystemExit("Faltan assets web para el rediseño")
+          html = html_file.read_text()
+          html = html.replace('data-view="mechanic"><span>▣</span> Órdenes de reparación', 'data-view="mechanic"><span>▣</span> Órdenes')
+          html = html.replace('data-view="inventory"><span>▤</span> Inventario', 'data-view="inventory"><span>▤</span> Stock')
+          html = html.replace('data-view="wega"><span>◈</span> Catálogos multimarca', 'data-view="wega"><span>◈</span> WEGA')
+          html_file.write_text(html)
           css_file.write_text(css_file.read_text() + r"""
 
-          /* Lubricenter Mecánico 1.8.8.31 · orden visual tablet-first */
-          .content{padding-top:22px}
-          .welcome{min-height:142px;padding:26px 30px;border-radius:20px}
-          .welcome p{max-width:660px;line-height:1.55}
-          .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 16px}
-          .stat-card{padding:16px 17px;min-height:112px}
-          .stat-card strong{font-size:clamp(20px,2.2vw,26px)}
-          .section-grid{grid-template-columns:minmax(0,1.55fr) minmax(260px,.9fr);gap:14px}
-          .panel{padding:18px}
-          .quick-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
-          .quick-action{min-height:70px;padding:13px 15px;border-radius:15px}
-          .quick-action>span{width:40px;height:40px;flex:0 0 40px}
-          .table-wrap{border-radius:10px}
-          .table-wrap th{white-space:nowrap}
-          .table-wrap td{padding:12px 9px}
-          @media(min-width:701px) and (max-width:900px){
-            .app-shell{display:block;min-height:100dvh}
-            .sidebar{position:sticky;top:0;z-index:20;height:auto;min-height:0;display:grid;grid-template-columns:174px minmax(0,1fr);align-items:center;gap:12px;padding:9px 13px;border-right:0;border-bottom:1px solid #244260;box-shadow:0 8px 24px #02091455}
-            .brand{min-height:42px;padding:0 3px}
-            .brand-logo{width:100%;max-width:165px;max-height:40px;object-position:left center}
-            .sidebar .side-label,.sidebar-bottom{display:none}
-            nav{display:flex;min-width:0;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:1px 0}
-            nav::-webkit-scrollbar{display:none}
-            .nav-item{flex:0 0 auto;white-space:nowrap;min-height:42px;padding:8px 9px;font-size:10px;gap:5px}
-            .nav-item span{width:auto;font-size:14px}
-            .topbar{position:relative;top:auto;height:68px;padding:0 20px}
-            .content{padding:17px 20px 28px}
-            .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
-            .stat-card{padding:13px 12px;min-height:102px}
-            .stat-top{font-size:10px}
-            .stat-card strong{font-size:21px}
-            .section-grid{grid-template-columns:minmax(0,1.3fr) minmax(230px,1fr)}
-            .panel{padding:15px}
+          /* LUBRICENTER MECÁNICO · Dirección visual aprobada · Futurista sutil */
+          :root{
+            --bg:#07111f;--panel:#0d1b2b;--panel2:#10243a;--line:#1e3b59;
+            --muted:#8fa9c4;--text:#edf7ff;--accent:#21a8ff;--accent2:#42e2df;
+            --glow:rgba(33,168,255,.18);--surface:#0d1b2b;
           }
-          @media(max-width:700px){
-            .welcome{min-height:0;padding:18px;border-radius:17px}
-            .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-            .stat-card{min-height:98px;padding:12px}
-            .section-grid{grid-template-columns:minmax(0,1fr);gap:10px}
-            .quick-row{grid-template-columns:minmax(0,1fr);gap:8px}
-            .quick-action{min-height:60px}
+          body{
+            background:
+              radial-gradient(ellipse at 12% 0%,rgba(20,112,190,.18),transparent 38%),
+              radial-gradient(ellipse at 92% 90%,rgba(0,209,199,.09),transparent 34%),
+              #07111f;
+          }
+          .app-shell{background:transparent}
+          .sidebar{
+            background:linear-gradient(180deg,rgba(10,27,47,.96),rgba(7,18,32,.96));
+            border-right:1px solid rgba(72,160,220,.2);
+            box-shadow:8px 0 36px rgba(0,0,0,.16);
+          }
+          .brand-logo{filter:drop-shadow(0 0 12px rgba(35,166,255,.18))}
+          .nav-item{
+            border:1px solid transparent;
+            transition:background .22s ease,border-color .22s ease,transform .22s ease,box-shadow .22s ease;
+          }
+          .nav-item:hover{background:rgba(31,139,211,.12);border-color:rgba(55,170,255,.2);transform:translateX(2px)}
+          .nav-item.active{
+            background:linear-gradient(105deg,rgba(19,111,183,.27),rgba(17,65,93,.24));
+            border-color:rgba(55,181,255,.28);
+            box-shadow:inset 3px 0 #35baff,0 0 22px rgba(28,145,228,.09);
+          }
+          .welcome,.mo-hero{
+            border:1px solid rgba(67,169,235,.25);
+            background:linear-gradient(120deg,rgba(13,49,78,.97),rgba(12,34,56,.96) 58%,rgba(12,64,77,.82));
+            box-shadow:0 16px 40px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.04);
+            position:relative;overflow:hidden;
+          }
+          .welcome:after,.mo-hero:after{
+            content:"";position:absolute;width:240px;height:240px;right:-95px;top:-145px;border-radius:50%;
+            border:1px solid rgba(69,206,255,.18);box-shadow:0 0 0 22px rgba(55,174,255,.035),0 0 0 48px rgba(55,174,255,.025);
+            pointer-events:none;
+          }
+          .panel,.mo-card,.stat-card{
+            background:linear-gradient(150deg,rgba(16,36,57,.96),rgba(10,25,41,.98));
+            border:1px solid rgba(82,145,190,.19);
+            box-shadow:0 10px 28px rgba(0,0,0,.12),inset 0 1px rgba(255,255,255,.025);
+            border-radius:16px;
+          }
+          .stat-card strong,.mo-stock-result strong,.mo-part-row strong{color:#62c8ff}
+          .save-btn,.mo-new,.primary{
+            background:linear-gradient(105deg,#087ed4,#13a9df 65%,#16b9b2);
+            border:1px solid rgba(118,221,255,.25);
+            box-shadow:0 7px 22px rgba(0,139,219,.18);
+            transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
+          }
+          .save-btn:hover,.mo-new:hover,.primary:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(0,155,230,.24);filter:brightness(1.06)}
+          button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+            outline:2px solid #55d8ff;outline-offset:2px;
+          }
+          .mo-status,.status.done{border:1px solid rgba(60,205,187,.24);background:rgba(18,111,107,.18);color:#80e5d4}
+          .mo-order-id,.eyebrow.light{color:#65caff}
+          .mo-section{background:rgba(9,25,41,.78);border-color:rgba(74,149,198,.2)}
+          .mo-check-section{border-color:rgba(74,149,198,.22)}
+          .mo-check-section summary{background:rgba(21,54,79,.72)}
+          /* Importante: los botones ocultos por rol no deben reaparecer por display:flex. */
+          [hidden],.nav-item[hidden]{display:none!important}
+          @keyframes softPulse{0%,100%{box-shadow:0 0 0 0 rgba(37,173,255,0)}50%{box-shadow:0 0 0 5px rgba(37,173,255,.055)}}
+          .mo-new:focus-visible{animation:softPulse 2.4s ease-in-out infinite}
+          @media(prefers-reduced-motion:reduce){
+            *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+          }
+          @media(max-width:900px){
+            .app-shell{display:block;min-height:100dvh}
+            .sidebar{
+              position:sticky;top:0;z-index:30;height:auto;min-height:0;
+              display:block;padding:9px 12px 8px;border-right:0;border-bottom:1px solid rgba(72,160,220,.22);
+              box-shadow:0 9px 26px rgba(0,0,0,.24);backdrop-filter:blur(18px);
+            }
+            .brand{display:none}
+            .sidebar .side-label,.sidebar-bottom{display:none}
+            #nav{display:flex;gap:7px;justify-content:center;overflow-x:auto;scrollbar-width:none;padding:1px 0}
+            #nav::-webkit-scrollbar{display:none}
+            .nav-item{flex:1 0 auto;justify-content:center;min-height:44px;padding:9px 13px;border-radius:12px;font-size:12px;white-space:nowrap}
+            .nav-item:hover{transform:translateY(-1px)}
+            .nav-item span{width:auto;margin-right:3px}
+            .topbar{height:64px;padding:0 18px}
+            .topbar h1{font-size:19px}
+            .content{padding:17px 16px 26px}
+          }
+          @media(max-width:520px){
+            .top-actions .today,.top-actions #connection-status{display:none}
+            .topbar{height:58px}
+            .content{padding:12px 12px 22px}
+            .mo-hero{align-items:flex-start;flex-direction:column;padding:18px}
+            .mo-hero h2{font-size:21px}
+            .mo-card{padding:14px}
           }
           """)
-          print("Capa visual tablet-first agregada sin alterar lógica de datos ni permisos.")
+          print("Dirección visual aplicada y ocultamiento por rol reforzado.")
           PY
           grep -n -A22 'addPathHandler' "${{ steps.project.outputs.project_dir }}/app/src/main/java/com/lubricenter/mecanico/MainActivity.java"
 
@@ -188,7 +234,7 @@ jobs:
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Lubricenter-Mecanico-Android-1.8.8.31-beta-webview-fix
+          name: Lubricenter-Mecanico-Android-1.8.8.31-beta-futurista-mecanico
           path: ${{ steps.project.outputs.project_dir }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
