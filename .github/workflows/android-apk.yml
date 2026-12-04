@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip'
+      - '.github/workflows/android-apk.yml'
 
 permissions:
   contents: read
