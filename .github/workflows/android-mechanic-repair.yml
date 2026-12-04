@@ -143,7 +143,7 @@ jobs:
           .lc-empty h3{margin:0 0 5px;color:#eff7ff;font-size:16px}
           .lc-empty p{margin:0 auto 16px;max-width:290px;color:#9eb6cd;font-size:12px;line-height:1.5}
           .lc-empty-button{min-height:43px}
-          body.lc-mechanic-app-mode .modal-backdrop{align-items:flex-start!important;padding:12px 10px calc(12px + env(safe-area-inset-bottom))!important;overflow:auto}
+          body.lc-mechanic-app-mode .modal-backdrop{position:fixed!important;inset:0!important;z-index:200!important;align-items:flex-start!important;padding:12px 10px calc(12px + env(safe-area-inset-bottom))!important;overflow:auto}
           body.lc-mechanic-app-mode .mo-modal{width:min(100%,680px)!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important;margin:auto!important;border:1px solid rgba(83,168,222,.25)!important;border-radius:21px!important;background:#0c1c2e!important;color:#eff7ff!important;box-shadow:0 24px 70px rgba(0,0,0,.48)!important}
           body.lc-mechanic-app-mode .mo-modal h3,body.lc-mechanic-app-mode .mo-modal h2,body.lc-mechanic-app-mode .mo-modal label,body.lc-mechanic-app-mode .mo-modal .mo-section h3{color:#edf7ff}
           body.lc-mechanic-app-mode .mo-modal p,body.lc-mechanic-app-mode .mo-modal small{color:#9eb6cd}
