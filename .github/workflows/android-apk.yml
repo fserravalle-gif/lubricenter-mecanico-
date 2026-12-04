@@ -299,6 +299,7 @@ jobs:
               raise SystemExit(f"Se esperaban 17 referencias curadas; se encontraron {len(entries)}")
           for start,end,replacement in reversed(replacements):
               source=source[:start]+replacement+source[end:]
+          source=source.replace("const response=await fetchImpl(metadata.image_url,options);if(!response.ok)return null;","const response=await fetchImpl(metadata.local_path || metadata.image_url,options);if(!response.ok)return null;",1)
           module.write_text(source)
           manifest=web/"vehicle-photo-manifest.json"
           manifest.write_text(json.dumps({"source":"Wikimedia Commons","offline_packaged":True,"photos":entries},ensure_ascii=False,indent=2)+"\n")
