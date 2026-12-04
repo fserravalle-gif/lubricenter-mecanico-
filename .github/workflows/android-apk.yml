@@ -31,6 +31,42 @@ jobs:
           test -f "$PROJECT_DIR/app/build.gradle"
           echo "project_dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
 
+      - name: Audit mechanic authentication and owner access boundaries
+        shell: bash
+        run: |
+          python3 - "${{ steps.project.outputs.project_dir }}" <<'PY'
+          from pathlib import Path
+          import re,sys
+          p=Path(sys.argv[1])/"app/src/main/assets/www/app.js"
+          s=p.read_text()
+          print("=== AUTH / ROLE SYMBOLS ===")
+          for i,line in enumerate(s.splitlines(),1):
+              if re.search(r'function\\s+(showAuth|showApp|setView|applyRoleAccess|allowedViews|login|authenticate)|(?:role|owner|admin|mechanic).{0,45}(?:=|:)|(?:=|:)\\s*.{0,45}(?:owner|admin|mechanic)',line,re.I):
+                  print(f"{i}: {line[:240]}")
+          print("=== AUTH FUNCTIONS ===")
+          for name in ("showAuth","showApp","setView","applyRoleAccess","allowedViews"):
+              m=re.search(r'(?:async\\s+)?function\\s+'+name+r'\\s*\\([^)]*\\)\\s*\\{',s)
+              if m:
+                  start=m.start(); depth=0; quote=None; esc=False
+                  for j in range(m.end()-1,len(s)):
+                      ch=s[j]
+                      if quote:
+                          if esc: esc=False
+                          elif ch=="\\\\": esc=True
+                          elif ch==quote: quote=None
+                      elif ch in ("'",'"',"\x60"): quote=ch
+                      elif ch=="{": depth+=1
+                      elif ch=="}":
+                          depth-=1
+                          if depth==0:
+                              print(f"--- {name} ---\\n{s[start:min(j+1,start+5000)]}")
+                              break
+          print("=== AUTH HTML ===")
+          h=(p.parent/"index.html").read_text()
+          for term in ("auth-screen","owner","admin","mechanic"):
+              print(term, [m.start() for m in list(re.finditer(term,h,re.I))[:8]])
+          PY
+
       - name: Restore approved web interface and Android asset loading
         shell: bash
         run: |
