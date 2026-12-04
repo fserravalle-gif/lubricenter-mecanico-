@@ -1,0 +1,31 @@
+name: Inspect Android source
+on:
+  push:
+    paths:
+      - ".github/workflows/inspect-android-source.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect project archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="$(find . -maxdepth 2 -type f -iname 'Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip' -print -quit)"
+          test -n "$ZIP"
+          mkdir -p "$RUNNER_TEMP/src"
+          unzip -q "$ZIP" -d "$RUNNER_TEMP/src"
+          MAIN="$(find "$RUNNER_TEMP/src" -path '*/app/src/main/java/com/lubricenter/mecanico/MainActivity.java' -print -quit)"
+          test -n "$MAIN"
+          echo "===== MAINACTIVITY ====="
+          sed -n '1,260p' "$MAIN"
+          echo "===== WEBVIEW REFERENCES ====="
+          grep -RniE 'WebViewAssetLoader|loadUrl|setAllowFileAccess|setAllowUniversalAccessFromFileURLs|WebViewClient|AssetLoader' "$RUNNER_TEMP/src" --include='*.java' --include='*.kt' || true
+          echo "===== INDEX HEADER ====="
+          INDEX="$(find "$RUNNER_TEMP/src" -path '*/app/src/main/assets/www/index.html' -print -quit)"
+          sed -n '1,100p' "$INDEX"
