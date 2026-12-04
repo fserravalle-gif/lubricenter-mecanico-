@@ -237,6 +237,16 @@ jobs:
           .save-btn:hover,.primary:hover{transform:translateY(-1px);filter:brightness(1.06)}
           [hidden],.nav-item[hidden]{display:none!important}
           button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #55d8ff;outline-offset:2px}
+          @media(max-width:700px){
+            .app-shell{display:block;min-height:100dvh}
+            .sidebar{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:60;height:auto;min-height:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid rgba(72,160,220,.24);border-bottom:0;background:rgba(8,24,41,.9);backdrop-filter:blur(20px);box-shadow:0 -10px 28px rgba(0,0,0,.24)}
+            #nav{display:flex;justify-content:space-around;gap:7px;overflow:visible;padding:0}
+            .nav-item{flex:1 1 0;min-width:0;min-height:54px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:6px 4px;border-radius:13px;font-size:10px;line-height:1.15;text-align:center}
+            .nav-item span{width:auto;margin:0;font-size:17px}
+            .nav-item.active{box-shadow:inset 0 2px #35baff,0 0 18px rgba(28,145,228,.1)}
+            .topbar{position:sticky;top:0;z-index:35;backdrop-filter:blur(16px);background:rgba(7,17,31,.88)}
+            .content{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+          }
           @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
           """)
           PY
