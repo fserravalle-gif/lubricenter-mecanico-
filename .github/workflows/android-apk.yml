@@ -42,12 +42,12 @@ jobs:
           import re
           gradle_file = project / "app/build.gradle"
           gradle_text = gradle_file.read_text()
-          gradle_text, code_count = re.subn(r'(?m)^(\s*versionCode\s*(?:=\s*)?)18829\b', r'\g<1>18831', gradle_text, count=1)
-          gradle_text, name_count = re.subn(r'(?m)^(\s*versionName\s*(?:=\s*)?["\'])1\.8\.8\.29(["\'])', r'\g<1>1.8.8.31\g<2>', gradle_text, count=1)
+          gradle_text, code_count = re.subn(r'(?m)^(\s*versionCode\s*(?:=\s*)?)18829\b', r'\g<1>18832', gradle_text, count=1)
+          gradle_text, name_count = re.subn(r'(?m)^(\s*versionName\s*(?:=\s*)?["\'])1\.8\.8\.29(["\'])', r'\g<1>1.8.8.32\g<2>', gradle_text, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit(f"No se pudo incrementar la versión Android: versionCode={code_count}, versionName={name_count}")
           gradle_file.write_text(gradle_text)
-          print("Versión Android incrementada a 1.8.8.31 / 18831")
+          print("Versión Android incrementada a 1.8.8.32 / 18832")
           main = project / "app/src/main/java/com/lubricenter/mecanico/MainActivity.java"
           source = main.read_text()
           source = source.replace(
@@ -192,6 +192,75 @@ jobs:
           }
           """)
           print("Dirección visual aplicada y ocultamiento por rol reforzado.")
+
+          # Acabado iOS premium: conservar estructura y pantallas, refinar solo la capa visual.
+          css_file.write_text(css_file.read_text() + r"""
+
+          /* LUBRICENTER · Acabado iOS premium para Android · v1.8.8.32 */
+          :root{
+            --ios-bg:#07111f;--ios-card:rgba(19,35,55,.86);--ios-stroke:rgba(164,205,238,.16);
+            --ios-blue:#38aaff;--ios-cyan:#59e0ed;--ios-radius:22px;
+            font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;
+          }
+          html{background:var(--ios-bg);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+          body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.012em}
+          button,input,select,textarea{font:inherit}
+          .app-shell{background:transparent}
+          .sidebar{backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%)}
+          .main{min-width:0}
+          .topbar{background:rgba(7,17,31,.62);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-bottom:1px solid rgba(174,214,242,.09)}
+          .topbar h1{font-weight:680;letter-spacing:-.035em}
+          .content{scrollbar-width:thin}
+          .panel,.mo-card,.stat-card,.mo-section,.mo-check-section{
+            border-radius:var(--ios-radius);border:1px solid var(--ios-stroke);
+            background:linear-gradient(155deg,rgba(24,44,66,.91),rgba(11,25,42,.94));
+            box-shadow:0 12px 32px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.045);
+            backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+          }
+          .welcome,.mo-hero{border-radius:26px;box-shadow:0 18px 44px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.08)}
+          .nav-item{border-radius:14px;font-weight:570;letter-spacing:-.01em}
+          .nav-item.active{box-shadow:inset 3px 0 var(--ios-blue),0 5px 18px rgba(32,150,240,.12)}
+          .save-btn,.mo-new,.primary,.quick-action.primary{
+            border-radius:16px;background:linear-gradient(135deg,#168df0,#27b8e8 58%,#32c9c1);
+            box-shadow:0 9px 24px rgba(24,151,231,.22);font-weight:650;
+          }
+          .outline-btn,.secondary,.text-btn{border-radius:14px}
+          input,select,textarea{border-radius:14px!important}
+          .stat-card strong,.mo-stock-result strong,.mo-part-row strong{font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+          .mo-order-id,.eyebrow.light{letter-spacing:.08em}
+          @media(max-width:900px){
+            .sidebar{
+              position:fixed;top:auto;bottom:0;left:0;right:0;z-index:50;
+              padding:7px max(12px,env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom));
+              border-top:1px solid rgba(170,211,240,.17);border-bottom:0;
+              background:rgba(8,20,35,.84);backdrop-filter:blur(28px) saturate(165%);
+              -webkit-backdrop-filter:blur(28px) saturate(165%);
+              box-shadow:0 -10px 32px rgba(0,0,0,.28);
+            }
+            #nav{display:flex;gap:5px;justify-content:space-around;overflow:visible;padding:0}
+            .nav-item{flex:1 1 0;min-width:0;min-height:54px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:14px;font-size:10px;line-height:1.1;white-space:nowrap}
+            .nav-item span{font-size:17px;line-height:1;margin:0;width:auto}
+            .nav-item.active{box-shadow:inset 0 2px var(--ios-blue);background:rgba(34,145,225,.16);border-color:rgba(75,181,255,.18)}
+            .main{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+            .topbar{padding-left:max(17px,env(safe-area-inset-left));padding-right:max(17px,env(safe-area-inset-right));padding-top:env(safe-area-inset-top)}
+            .content{padding-left:max(13px,env(safe-area-inset-left));padding-right:max(13px,env(safe-area-inset-right))}
+          }
+          @media(max-width:520px){
+            .topbar{height:calc(58px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
+            .topbar h1{font-size:20px}
+            .content{padding-top:13px}
+            .mo-hero{border-radius:24px}
+            .mo-card,.panel,.stat-card{border-radius:20px}
+            .nav-item{font-size:9px}
+          }
+          @media(hover:none){
+            button:active,.nav-item:active,.quick-action:active{transform:scale(.985);filter:brightness(1.08)}
+          }
+          @media(prefers-reduced-motion:no-preference){
+            .panel,.mo-card,.stat-card,.quick-action,.save-btn,.mo-new{transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+          }
+          """)
+          print("Acabado iOS premium aplicado: tipografía, superficies translúcidas, radios, safe areas y barra inferior en móvil.")
           PY
           grep -n -A22 'addPathHandler' "${{ steps.project.outputs.project_dir }}/app/src/main/java/com/lubricenter/mecanico/MainActivity.java"
 
@@ -234,7 +303,7 @@ jobs:
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Lubricenter-Mecanico-Android-1.8.8.31-beta-futurista-mecanico
+          name: Lubricenter-Mecanico-Android-1.8.8.32-beta-ios-premium-mecanico
           path: ${{ steps.project.outputs.project_dir }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
