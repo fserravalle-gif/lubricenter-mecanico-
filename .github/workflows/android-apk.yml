@@ -308,31 +308,20 @@ jobs:
 
           app_file=web/"app.js"
           js=app_file.read_text()
-          patches=[
-            ("const allowedViews=()=>isOwner()?['dashboard','vehicles','clients','services','inventory','wega','cash','mechanic']:isMechanic()?['mechanic','inventory','wega']:['inventory','wega'];",
-             "const allowedViews=()=>isOwner()?['dashboard','vehicles','clients','services','inventory','wega','cash','mechanic']:isMechanic()?['home','mechanic','inventory','vehicles','wega']:['inventory','wega'];"),
-            ("function showApp(){currentUser=currentMechanic();$('#auth-screen').hidden=true;$('.app-shell').style.display='grid';updateProfileAvatar();applyRoleAccess();view='mechanic';render();updateConnectionStatus();}",
-             "function showApp(){currentUser=currentMechanic();$('#auth-screen').hidden=true;$('.app-shell').style.display='grid';updateProfileAvatar();applyRoleAccess();view='home';render();updateConnectionStatus();}"),
-            ("!['mechanic','inventory','wega'].includes(b.dataset.view)",
-             "!['home','mechanic','inventory','vehicles'].includes(b.dataset.view)"),
-            ("const titles={dashboard:'Resumen general',vehicles:'Vehículos',clients:'Clientes',services:'Servicios',inventory:'Inventario',wega:'Catálogos multimarca',cash:'Caja y movimientos',mechanic:'Órdenes de taller'};",
-             "const titles={home:'Inicio',dashboard:'Resumen general',vehicles:'Vehículos',clients:'Clientes',services:'Servicios',inventory:'Stock',wega:'Stock y catálogo WEGA',cash:'Caja y movimientos',mechanic:'Órdenes'};"),
-            ("function nav(){document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#page-title').textContent=view==='inventory'?'Catálogo de productos':view==='mechanic'?'Órdenes de reparación':titles[view];}",
-             "function nav(){document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#page-title').textContent=view==='inventory'?'Stock':view==='mechanic'?'Órdenes':titles[view];}"),
-            ("function shell(html){$('#content').innerHTML=html;nav();}",
-             "function shell(html){$('#content').innerHTML=html;document.body.classList.toggle('mechanic-home-mode',!!$('#content .mechanic-home'));nav();}"),
-            ("function render(){if(view==='dashboard')dashboard();else if(view==='wega')wegaCatalog();else if(view==='mechanic')mechanicOrdersView();else listView();}",
-             "function render(){if(view==='home')mechanicHomeView();else if(view==='dashboard')dashboard();else if(view==='wega')wegaCatalog();else if(view==='mechanic')mechanicOrdersView();else listView();}")
-          ]
-          for old,new in patches:
-              if old not in js and "const allowedViews=" in old:
-                  js,count=re.subn(r"const allowedViews=.*?;",lambda _:new,js,count=1)
-                  if count!=1: raise SystemExit("No se encontró la definición de permisos del Mecánico")
-                  continue
-              if old not in js:
-                  raise SystemExit("No se encontró parche esperado: "+old[:90])
-              js=js.replace(old,new,1)
-
+          js,n=re.subn(r"const allowedViews\s*=\s*\(\)\s*=>isOwner\(\)\s*\?\s*\[.*?\]\s*:\s*isMechanic\(\)\s*\?\s*\[.*?\]\s*:\s*\[.*?\]\s*;","const allowedViews=()=>isOwner()?['dashboard','vehicles','clients','services','inventory','wega','cash','mechanic']:isMechanic()?['home','mechanic','inventory','vehicles','wega']:['inventory','wega'];",js,count=1,flags=re.S)
+          if n!=1: raise SystemExit("No se pudo actualizar allowedViews del Mecánico")
+          js,n=re.subn(r"function showApp\(\)\{.*?\bview\s*=\s*['\"]mechanic['\"];.*?\}","function showApp(){currentUser=currentMechanic();$('#auth-screen').hidden=true;$('.app-shell').style.display='grid';updateProfileAvatar();applyRoleAccess();view='home';render();updateConnectionStatus();}",js,count=1,flags=re.S)
+          if n!=1: raise SystemExit("No se pudo cambiar la vista inicial a Inicio")
+          js,n=re.subn(r"!\s*\['mechanic'\s*,\s*'inventory'\s*,\s*'wega'\]\.includes\(b\.dataset\.view\)","!['home','mechanic','inventory','vehicles'].includes(b.dataset.view)",js,count=1)
+          if n!=1: raise SystemExit("No se pudo actualizar la navegación por rol")
+          js,n=re.subn(r"const titles\s*=\s*\{[^}]*\};","const titles={home:'Inicio',dashboard:'Resumen general',vehicles:'Vehículos',clients:'Clientes',services:'Servicios',inventory:'Stock',wega:'Stock y catálogo WEGA',cash:'Caja y movimientos',mechanic:'Órdenes'};",js,count=1,flags=re.S)
+          if n!=1: raise SystemExit("No se pudo actualizar los títulos")
+          js,n=re.subn(r"function nav\(\)\{[^{}]*\}","function nav(){document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#page-title').textContent=view==='inventory'?'Stock':view==='mechanic'?'Órdenes':titles[view];}",js,count=1)
+          if n!=1: raise SystemExit("No se pudo actualizar nav()")
+          js,n=re.subn(r"function shell\(html\)\{[^{}]*\}","function shell(html){$('#content').innerHTML=html;document.body.classList.toggle('mechanic-home-mode',!!$('#content .mechanic-home'));nav();}",js,count=1)
+          if n!=1: raise SystemExit("No se pudo actualizar shell()")
+          js,n=re.subn(r"function render\(\)\{[^{}]*\}","function render(){if(view==='home')mechanicHomeView();else if(view==='dashboard')dashboard();else if(view==='wega')wegaCatalog();else if(view==='mechanic')mechanicOrdersView();else listView();}",js,count=1)
+          if n!=1: raise SystemExit("No se pudo actualizar render()")
           home=r'''function mechanicHomeView(){
             shell(`<section class="mechanic-home">
               <header class="mh-header">
