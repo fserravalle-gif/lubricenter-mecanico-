@@ -386,6 +386,26 @@ jobs:
         shell: bash
         run: gradle --no-daemon --init-script "$RUNNER_TEMP/kotlin-compat.init.gradle" -p "${{ steps.project.outputs.project_dir }}" :app:assembleDebug
 
+      - name: Smoke test APK on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          script: |
+            APK="${{ steps.project.outputs.project_dir }}/app/build/outputs/apk/debug/app-debug.apk"
+            adb install -r "$APK"
+            adb shell am start -n com.lubricenter.mecanico.beta/com.lubricenter.mecanico.MainActivity
+            sleep 8
+            adb shell pidof com.lubricenter.mecanico.beta
+            adb shell run-as com.lubricenter.mecanico.beta test -d app_webview/Default/IndexedDB
+            if adb logcat -d -s AndroidRuntime:E | grep -q "FATAL EXCEPTION"; then
+              adb logcat -d -s AndroidRuntime:E
+              exit 1
+            fi
+            echo "Emulador: APK instalada, Activity iniciada e almacenamiento IndexedDB creado."
+
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:
