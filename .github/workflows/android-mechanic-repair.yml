@@ -40,20 +40,20 @@ jobs:
           # The mechanic-only role boundary must exist as real declarations, not
           # merely as words mentioned in comments or call sites.
           declarations=[]
-          if not re.search(r'\\b(?:let|var|const)\\s+currentUser\\b',js):
+          if not any(token in js for token in ('let currentUser','var currentUser','const currentUser')):
               declarations.append("let currentUser=null;")
-          if not re.search(r'\\b(?:const|let|var)\\s+isOwner\\s*=|\\bfunction\\s+isOwner\\s*\\(',js):
+          if not any(token in js for token in ('const isOwner=','let isOwner=','var isOwner=','function isOwner(')):
               declarations.append("const isOwner=()=>false;")
-          if not re.search(r'\\b(?:const|let|var)\\s+isMechanic\\s*=|\\bfunction\\s+isMechanic\\s*\\(',js):
+          if not any(token in js for token in ('const isMechanic=','let isMechanic=','var isMechanic=','function isMechanic(')):
               declarations.append("const isMechanic=()=>currentUser?.role==='mechanic';")
-          if not re.search(r'\\b(?:const|let|var)\\s+allowedViews\\s*=|\\bfunction\\s+allowedViews\\s*\\(',js):
+          if not any(token in js for token in ('const allowedViews=','let allowedViews=','var allowedViews=','function allowedViews(')):
               declarations.append("const allowedViews=()=>['mechanic','inventory'];")
-          if not re.search(r'\\bfunction\\s+requireOwner\\s*\\(|\\b(?:const|let|var)\\s+requireOwner\\s*=',js):
+          if not any(token in js for token in ('function requireOwner(','const requireOwner=','let requireOwner=','var requireOwner=')):
               declarations.append("function requireOwner(message='Función exclusiva del propietario.'){toast(message);return false;}")
           if declarations:
               marker="const STORE="
               if marker not in js: raise SystemExit("No se encontró el inicio estable de app.js")
-              js=js.replace(marker,"\\n".join(declarations)+"\\n"+marker,1)
+              js=js.replace(marker,chr(10).join(declarations)+chr(10)+marker,1)
 
           # Replace the office-style mechanic list with a compact, touch-first workshop
           # screen. Existing delegated handlers continue to own all order actions.
