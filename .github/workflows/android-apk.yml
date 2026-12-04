@@ -40,8 +40,8 @@ jobs:
           project = Path(sys.argv[1])
           gradle_file = project / "app/build.gradle"
           gradle_text = gradle_file.read_text()
-          gradle_text, code_count = re.subn(r'(?m)^(\s*versionCode\s*(?:=\s*)?)18829\b', r'\g<1>18833', gradle_text, count=1)
-          gradle_text, name_count = re.subn(r'(?m)^(\s*versionName\s*(?:=\s*)?["\'])1\.8\.8\.29(["\'])', r'\g<1>1.8.8.33\g<2>', gradle_text, count=1)
+          gradle_text, code_count = re.subn(r'(?m)^(\s*versionCode\s*(?:=\s*)?)18829\b', r'\g<1>18834', gradle_text, count=1)
+          gradle_text, name_count = re.subn(r'(?m)^(\s*versionName\s*(?:=\s*)?["\'])1\.8\.8\.29(["\'])', r'\g<1>1.8.8.34\g<2>', gradle_text, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit(f"Versión inesperada: versionCode={code_count}, versionName={name_count}")
           gradle_file.write_text(gradle_text)
@@ -87,7 +87,7 @@ jobs:
           html = html_file.read_text()
           html = html.replace(
               "Lubricenter · Mecánico 1.8.8.27 · Fotos curadas offline · 2010–2027",
-              "Lubricenter · Mecánico 1.8.8.33 · Fotos curadas offline · 2010–2027"
+              "Lubricenter · Mecánico 1.8.8.34 · Fotos curadas offline · 2010–2027"
           )
           html = html.replace(
               'data-view="mechanic"><span>▣</span> Órdenes de reparación',
@@ -115,6 +115,146 @@ jobs:
               raise SystemExit("Faltan recursos esenciales: " + ", ".join(missing))
           print("Interfaz 1.8.8.28 preservada; biblioteca fotográfica y recursos verificados.")
           PY
+
+      - name: Integrate official WEGA read-only screen and remove capture tools
+        shell: bash
+        run: |
+          python3 - "${{ steps.project.outputs.project_dir }}" <<'PY'
+          from pathlib import Path
+          import re, sys
+          project = Path(sys.argv[1])
+          java_dir = project / "app/src/main/java/com/lubricenter/mecanico"
+          main = java_dir / "MainActivity.java"
+          source = main.read_text()
+          source = source.replace("import android.os.Bundle;\n", "import android.os.Bundle;\nimport android.content.Intent;\nimport android.webkit.JavascriptInterface;\n")
+          if "new LubricenterBridge()" not in source:
+              source = source.replace("        setContentView(webView);", "        webView.addJavascriptInterface(new LubricenterBridge(), \"lubricenterBridge\");\n        setContentView(webView);")
+          if "class LubricenterBridge" not in source:
+              source = source.replace("    @Override protected void onDestroy() {", """    private final class LubricenterBridge {
+              @JavascriptInterface public void openWega() {
+                  runOnUiThread(() -> startActivity(new Intent(MainActivity.this, WegaActivity.class)));
+              }
+          }
+
+          @Override protected void onDestroy() {""")
+          main.write_text(source)
+
+          (java_dir / "WegaActivity.java").write_text(r'''package com.lubricenter.mecanico;
+          import android.annotation.SuppressLint;
+          import android.graphics.Color;
+          import android.os.Bundle;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
+          import androidx.activity.ComponentActivity;
+          import androidx.activity.OnBackPressedCallback;
+
+          public final class WegaActivity extends ComponentActivity {
+              private WebView webView;
+              private int dp(float v) { return (int)(v * getResources().getDisplayMetrics().density + 0.5f); }
+              @SuppressLint("SetJavaScriptEnabled")
+              @Override protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  getWindow().setStatusBarColor(Color.rgb(7,17,31));
+                  getWindow().setNavigationBarColor(Color.rgb(7,17,31));
+                  LinearLayout root = new LinearLayout(this);
+                  root.setOrientation(LinearLayout.VERTICAL);
+                  root.setBackgroundColor(Color.rgb(7,17,31));
+                  TextView header = new TextView(this);
+                  header.setText("‹   Volver a Lubricenter                         WEGA OFICIAL");
+                  header.setTextColor(Color.WHITE); header.setTextSize(15);
+                  header.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                  header.setPadding(dp(18),0,dp(12),0);
+                  header.setBackgroundColor(Color.rgb(11,31,51));
+                  header.setOnClickListener(v -> finish());
+                  root.addView(header,new LinearLayout.LayoutParams(-1,dp(54)));
+                  webView = new WebView(this);
+                  webView.setBackgroundColor(Color.WHITE);
+                  webView.getSettings().setJavaScriptEnabled(true);
+                  webView.getSettings().setDomStorageEnabled(true);
+                  webView.getSettings().setLoadsImagesAutomatically(true);
+                  webView.getSettings().setSupportMultipleWindows(false);
+                  webView.getSettings().setAllowFileAccess(false);
+                  webView.getSettings().setAllowContentAccess(false);
+                  webView.setWebChromeClient(new WebChromeClient());
+                  webView.setWebViewClient(new WebViewClient() {
+                      @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                          if (!request.isForMainFrame()) return false;
+                          String host=request.getUrl().getHost();
+                          return host==null || !(host.equals("wega.com.ar") || host.endsWith(".wega.com.ar"));
+                      }
+                  });
+                  root.addView(webView,new LinearLayout.LayoutParams(-1,0,1));
+                  setContentView(root);
+                  webView.loadUrl("https://www.wega.com.ar/catalogo");
+                  getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true) {
+                      @Override public void handleOnBackPressed() {
+                          if(webView!=null && webView.canGoBack()) webView.goBack(); else finish();
+                      }
+                  });
+              }
+              @Override protected void onDestroy() {
+                  if(webView!=null){webView.destroy();webView=null;}
+                  super.onDestroy();
+              }
+          }
+          ''')
+
+          manifest=project/"app/src/main/AndroidManifest.xml"
+          xml=manifest.read_text()
+          if ".WegaActivity" not in xml:
+              xml=xml.replace('        <activity\n            android:name=".MainActivity"', '        <activity android:name=".WegaActivity" android:exported="false" />\n        <activity\n            android:name=".MainActivity"')
+          manifest.write_text(xml)
+
+          app=project/"app/src/main/assets/www/app.js"
+          js=app.read_text()
+          js,count=re.subn(r"let pendingWegaCaptureProductId=null;\n.*?window\.lubricenterBridge\?\.onWegaScreenshot\?\.\(dataUrl=>openWegaCaptureSaveDialog\(dataUrl\)\);\n","",js,count=1,flags=re.S)
+          if count!=1: raise SystemExit("No se pudo retirar el módulo de captura WEGA")
+          js,buttons=re.subn(r'<button type="button" class="text-btn" data-wega-capture="\$\{p\.id\}">Abrir WEGA para capturar este producto</button>',"",js)
+          js,handlers=re.subn(r"let capture=e\.target\.closest\('\[data-wega-capture\]'\);if\(capture\)\{.*?return\}","",js,count=1)
+          if buttons!=1 or handlers!=1: raise SystemExit(f"Captura: botón={buttons}, handler={handlers}")
+          js=js.replace("Base de trabajo de Lubricenter. Cargá cada código una sola vez, agregá sus aplicaciones y adjuntá la fotografía que capturaste desde la aplicación oficial.","Consulta de solo lectura al catálogo oficial WEGA. Buscá por vehículo o código y verificá las aplicaciones directamente en la fuente del fabricante.")
+          js=js.replace("Abrir WEGA integrado · Chromium","Consultar catálogo oficial WEGA")
+          js=re.sub(r'\n <section class="panel wega-workflow">.*?</section>\n <section class="panel wega-notice">.*?</section>','\n <section class="panel wega-notice"><b>Consulta oficial · Solo lectura</b><p>La consulta al fabricante requiere conexión a Internet. Los registros locales del taller permanecen separados y disponibles sin conexión. Esta pantalla no captura imágenes ni modifica datos del catálogo oficial.</p></section>',js,count=1,flags=re.S)
+          if "onWegaScreenshot" in js or "wega-capture" in js or "captura de pantalla" in js.lower():
+              raise SystemExit("Quedaron referencias a captura de pantalla en app.js")
+          app.write_text(js)
+
+          css=project/"app/src/main/assets/www/styles.css"
+          css.write_text(css.read_text()+r"""
+          /* Lubricenter Mecánico 1.8.8.34 · azul noche y acento eléctrico sutil */
+          :root{--bg:#07111f;--panel:#0d1b2b;--panel2:#10243a;--line:#1e3b59;--muted:#91a9c2;--text:#edf7ff;--accent:#25a9ff;--accent2:#39d6cf}
+          body{background:radial-gradient(ellipse at 10% 0%,rgba(20,112,190,.16),transparent 38%),radial-gradient(ellipse at 92% 90%,rgba(0,209,199,.08),transparent 34%),#07111f;color:var(--text)}
+          .sidebar{background:linear-gradient(180deg,#0a1b2f,#071220);border-right:1px solid rgba(72,160,220,.2)}
+          .nav-item{border:1px solid transparent;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+          .nav-item.active{background:linear-gradient(105deg,rgba(19,111,183,.28),rgba(17,65,93,.22));border-color:rgba(55,181,255,.28);box-shadow:inset 3px 0 #35baff,0 0 20px rgba(28,145,228,.08)}
+          .panel,.stat-card{background:linear-gradient(150deg,rgba(16,36,57,.97),rgba(10,25,41,.99));border:1px solid rgba(82,145,190,.19);box-shadow:0 10px 28px rgba(0,0,0,.12);border-radius:16px}
+          .welcome{border:1px solid rgba(67,169,235,.25);background:linear-gradient(120deg,#0d314e,#0c2238 62%,#0c404d);box-shadow:0 16px 40px rgba(0,0,0,.16)}
+          .save-btn,.primary{background:linear-gradient(105deg,#087ed4,#13a9df 65%,#16b9b2);border:1px solid rgba(118,221,255,.25);box-shadow:0 7px 22px rgba(0,139,219,.18);transition:transform .2s ease,filter .2s ease}
+          .save-btn:hover,.primary:hover{transform:translateY(-1px);filter:brightness(1.06)}
+          [hidden],.nav-item[hidden]{display:none!important}
+          button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #55d8ff;outline-offset:2px}
+          @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+          """)
+          PY
+
+      - name: Validate mechanic scope, local storage, and no screenshot workflow
+        shell: bash
+        run: |
+          PROJECT="${{ steps.project.outputs.project_dir }}"
+          WEB="$PROJECT/app/src/main/assets/www"
+          node --check "$WEB/app.js"
+          node --check "$WEB/vehicle-photo-library.mjs"
+          grep -q 'indexedDB.open(DB_NAME,DB_VERSION)' "$WEB/app.js"
+          grep -q 'lubricenterBridge' "$PROJECT/app/src/main/java/com/lubricenter/mecanico/MainActivity.java"
+          grep -q 'https://www.wega.com.ar/catalogo' "$PROJECT/app/src/main/java/com/lubricenter/mecanico/WegaActivity.java"
+          ! grep -Eqi 'onWegaScreenshot|wega-capture|captura de pantalla' "$WEB/app.js"
+          grep -q 'sanitizeForMechanic' "$WEB/app.js"
+          grep -q 'android:name=".WegaActivity"' "$PROJECT/app/src/main/AndroidManifest.xml"
+          echo "Validación estática aprobada: persistencia local, WEGA oficial, rol Mecánico y capturas deshabilitadas."
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -155,7 +295,7 @@ jobs:
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Lubricenter-Mecanico-Android-1.8.8.33-restaurada-fotos
+          name: Lubricenter-Mecanico-Android-1.8.8.34-WEGA-integrado
           path: ${{ steps.project.outputs.project_dir }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
