@@ -1,0 +1,244 @@
+name: Repair Lubricenter mechanic APK
+on:
+  workflow_dispatch:
+  push:
+    branches: ['fix/**']
+    paths:
+      - '.github/workflows/android-mechanic-repair.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the last Android build
+        uses: actions/download-artifact@v4
+        with:
+          name: Lubricenter-Mecanico-Android-1.8.8.38-Figma-iPhone
+          run-id: 47393411736
+          github-token: ${{ github.token }}
+          path: artifact
+
+      - name: Extract and repair the actual APK assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p stage
+          unzip -q artifact/app-debug.apk -d stage
+          test -f stage/assets/www/app.js
+          python3 <<'PY'
+          from pathlib import Path
+          import re
+          root=Path("stage/assets/www")
+          app=root/"app.js"
+          js=app.read_text()
+          # The mechanic-only role boundary must exist as real declarations, not
+          # merely as words mentioned in comments or call sites.
+          declarations=[]
+          if not re.search(r'\\b(?:let|var|const)\\s+currentUser\\b',js):
+              declarations.append("let currentUser=null;")
+          if not re.search(r'\\b(?:const|let|var)\\s+isOwner\\s*=|\\bfunction\\s+isOwner\\s*\\(',js):
+              declarations.append("const isOwner=()=>false;")
+          if not re.search(r'\\b(?:const|let|var)\\s+isMechanic\\s*=|\\bfunction\\s+isMechanic\\s*\\(',js):
+              declarations.append("const isMechanic=()=>currentUser?.role==='mechanic';")
+          if not re.search(r'\\b(?:const|let|var)\\s+allowedViews\\s*=|\\bfunction\\s+allowedViews\\s*\\(',js):
+              declarations.append("const allowedViews=()=>['mechanic','inventory'];")
+          if not re.search(r'\\bfunction\\s+requireOwner\\s*\\(|\\b(?:const|let|var)\\s+requireOwner\\s*=',js):
+              declarations.append("function requireOwner(message='Función exclusiva del propietario.'){toast(message);return false;}")
+          if declarations:
+              marker="const STORE="
+              if marker not in js: raise SystemExit("No se encontró el inicio estable de app.js")
+              js=js.replace(marker,"\\n".join(declarations)+"\\n"+marker,1)
+
+          # Replace the office-style mechanic list with a compact, touch-first workshop
+          # screen. Existing delegated handlers continue to own all order actions.
+          premium = r"""
+          mechanicOrdersView = function(){
+            const orders=(db.mechanicOrders||[]).filter(o=>!o.mechanicUserId||o.mechanicUserId===currentUser?.id||currentUser?.id==='mechanic-local').slice().sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
+            const rows=orders.map(o=>'<article class="mo-card lc-order-card"><div class="mo-card-top"><div><span class="mo-order-id">ORDEN '+esc(String(o.id).slice(-6).toUpperCase())+'</span><h3>'+esc(o.plate||'Sin patente')+' · '+esc([o.brand,o.model].filter(Boolean).join(' ')||'Vehículo')+'</h3><p>'+esc(o.clientName||'Cliente sin asignar')+' · '+esc(o.entryDate||'')+'</p></div><span class="mo-status">'+esc(o.status||'Pendiente')+'</span></div><div class="mo-card-foot"><span>'+(o.parts||[]).length+' repuesto(s) sugerido(s)</span><div class="mo-card-actions"><button class="outline-btn" data-mo-pdf="'+esc(o.id)+'">PDF</button><button class="outline-btn" data-mo-wa="'+esc(o.id)+'">WhatsApp</button><button class="save-btn" data-mo-edit="'+esc(o.id)+'">Abrir orden</button></div></div></article>').join('');
+            shell('<section class="lc-workspace"><header class="lc-header"><div class="lc-brand"><img src="/icons/icon-512.png" alt="Lubricenter"><div><b>LUBRICENTER</b><span>TALLER · MECÁNICOS</span></div></div><div class="lc-header-actions"><span class="lc-online"><i></i> DATOS LOCALES</span><button type="button" class="lc-lock" data-lc-lock>Bloquear</button></div></header><section class="lc-hero"><div class="lc-kicker">ESPACIO DE TRABAJO</div><h1>Órdenes</h1><p>Inspección, diagnóstico y reparación. Todo queda guardado en este dispositivo.</p><div class="lc-stats"><div><b>'+orders.length+'</b><span>Órdenes</span></div><div><b>'+(db.vehicles||[]).length+'</b><span>Vehículos</span></div><div><b>'+(db.products||[]).length+'</b><span>Productos</span></div></div><button type="button" class="lc-primary" data-mo-new><span>＋</span> Nueva orden</button><div class="lc-utilities"><button type="button" id="restore-backup" class="lc-utility">↻ Cargar / actualizar base</button><button type="button" id="backup" class="lc-utility">⇧ Guardar copia</button></div></section><section class="lc-order-section"><div class="lc-section-heading"><div><span>TRABAJO DEL TALLER</span><h2>Órdenes recientes</h2></div><span class="lc-count">'+orders.length+'</span></div>'+(rows||'<div class="lc-empty"><div class="lc-empty-icon">✦</div><h3>Tu taller empieza acá</h3><p>Creá la primera orden para registrar el ingreso e inspección de un vehículo.</p><button type="button" class="lc-primary lc-empty-button" data-mo-new>＋ Crear primera orden</button></div>')+'</section></section>');
+          };
+          const __lcOldApplyRoleAccess=applyRoleAccess;
+          applyRoleAccess=function(){
+            __lcOldApplyRoleAccess();
+            document.querySelectorAll('.nav-item').forEach(b=>{b.hidden=!['mechanic','inventory'].includes(b.dataset.view);});
+          };
+          const __lcOldSetView=setView;
+          setView=function(next){
+            if(!['mechanic','inventory'].includes(next)){toast('Esta sección no está disponible en el perfil Mecánico.');return;}
+            return __lcOldSetView(next);
+          };
+          const __lcOldShowApp=showApp;
+          showApp=function(){
+            document.body.classList.add('lc-mechanic-app-mode');
+            __lcOldShowApp();
+            document.body.classList.add('lc-mechanic-app-mode');
+          };
+          const __lcOldShowAuth=showAuth;
+          showAuth=function(message){
+            document.body.classList.remove('lc-mechanic-app-mode');
+            return __lcOldShowAuth(message);
+          };
+          document.addEventListener('click',e=>{if(e.target.closest('[data-lc-lock]'))lockApp();});
+          """
+          js += "\n/* Repair: explicit mechanic role, functional actions and premium workshop UI */\n" + premium
+          app.write_text(js)
+
+          css=root/"styles.css"
+          css.write_text(css.read_text()+r"""
+          /* Lubricenter Mecánico · interfaz móvil premium */
+          body.lc-mechanic-app-mode{background:#07111f;color:#eef7ff}
+          body.lc-mechanic-app-mode .topbar{display:none!important}
+          body.lc-mechanic-app-mode .main{margin:0!important;min-width:0!important}
+          body.lc-mechanic-app-mode .content{width:100%;max-width:760px;margin:0 auto;padding:18px 18px calc(112px + env(safe-area-inset-bottom))!important}
+          body.lc-mechanic-app-mode .sidebar{position:fixed!important;z-index:80;left:0;right:0;top:auto!important;bottom:0!important;width:100%!important;height:auto!important;min-height:0!important;padding:8px 18px calc(8px + env(safe-area-inset-bottom))!important;background:rgba(7,19,34,.88)!important;border:0!important;border-top:1px solid rgba(76,171,232,.2)!important;backdrop-filter:blur(22px);box-shadow:0 -12px 35px rgba(0,0,0,.22)}
+          body.lc-mechanic-app-mode .sidebar .brand,body.lc-mechanic-app-mode .sidebar .side-label,body.lc-mechanic-app-mode .sidebar-bottom{display:none!important}
+          body.lc-mechanic-app-mode #nav{display:flex!important;justify-content:center;gap:10px;width:100%;max-width:430px;margin:0 auto;padding:7px;background:rgba(16,39,62,.92);border:1px solid rgba(93,169,218,.2);border-radius:20px}
+          body.lc-mechanic-app-mode #nav .nav-item{display:flex!important;flex:1;min-width:0;min-height:50px;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:14px;color:#a9c1d9;background:transparent;font-weight:700;touch-action:manipulation}
+          body.lc-mechanic-app-mode #nav .nav-item.active{color:#fff;background:linear-gradient(110deg,rgba(20,129,214,.32),rgba(22,191,191,.14));border-color:rgba(69,188,245,.28);box-shadow:inset 0 0 18px rgba(27,143,217,.08)}
+          body.lc-mechanic-app-mode #nav .nav-icon{display:grid;place-items:center;width:23px;height:23px}
+          body.lc-mechanic-app-mode #nav .nav-label{font-size:12px}
+          .lc-workspace{display:flex;flex-direction:column;gap:20px;animation:lcRise .36s ease-out both}
+          .lc-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px}
+          .lc-brand{display:flex;align-items:center;gap:11px;min-width:0}
+          .lc-brand img{width:43px;height:43px;object-fit:contain;border-radius:13px;background:#102840}
+          .lc-brand div{display:flex;flex-direction:column;gap:3px}
+          .lc-brand b{font-size:14px;letter-spacing:1.1px;color:#f3f9ff}
+          .lc-brand span{font-size:9px;letter-spacing:1.2px;color:#75bde9;font-weight:800}
+          .lc-header-actions{display:flex;align-items:center;gap:8px}
+          .lc-online{display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:30px;background:rgba(26,183,151,.1);border:1px solid rgba(53,218,183,.2);font-size:9px;letter-spacing:.4px;color:#70e4c6;font-weight:800;white-space:nowrap}
+          .lc-online i{width:6px;height:6px;border-radius:50%;background:#3ee0b2;box-shadow:0 0 10px #3ee0b2}
+          .lc-lock{border:1px solid rgba(117,166,205,.2);border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.035);color:#b7cce0;font-size:11px;font-weight:700}
+          .lc-hero{position:relative;overflow:hidden;padding:22px;border:1px solid rgba(71,164,225,.24);border-radius:25px;background:radial-gradient(circle at 90% 0%,rgba(16,177,207,.2),transparent 36%),linear-gradient(135deg,#102f4c 0%,#0c2037 56%,#0b3446 100%);box-shadow:0 18px 42px rgba(0,0,0,.22)}
+          .lc-kicker{font-size:9px;letter-spacing:1.6px;font-weight:900;color:#63c8ff}
+          .lc-hero h1{margin:8px 0 5px;font-size:clamp(27px,7vw,36px);line-height:1.05;letter-spacing:-1px;color:#f5fbff}
+          .lc-hero p{max-width:460px;margin:0;color:#b3c9dd;font-size:12px;line-height:1.55}
+          .lc-stats{display:flex;gap:0;margin:19px 0 17px;padding:11px 0;border-top:1px solid rgba(170,218,247,.12);border-bottom:1px solid rgba(170,218,247,.12)}
+          .lc-stats div{display:flex;flex:1;flex-direction:column;gap:3px;padding-left:13px;border-left:1px solid rgba(170,218,247,.12)}
+          .lc-stats div:first-child{padding-left:0;border-left:0}
+          .lc-stats b{font-size:20px;color:#fff;line-height:1}
+          .lc-stats span{font-size:9px;color:#8eacc6;font-weight:700;letter-spacing:.4px}
+          .lc-primary{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:49px;padding:0 20px;border:1px solid rgba(131,232,255,.3);border-radius:15px;background:linear-gradient(105deg,#1689ee,#16b8d2 70%,#21c4a7);color:#041b2b;font-size:13px;font-weight:900;letter-spacing:.1px;box-shadow:0 9px 24px rgba(8,151,219,.2);transition:transform .18s ease,filter .18s ease}
+          .lc-primary:active{transform:scale(.98);filter:brightness(1.08)}
+          .lc-primary span{font-size:19px;line-height:1}
+          .lc-utilities{display:flex;gap:9px;margin-top:13px;flex-wrap:wrap}
+          .lc-utility{min-height:38px;padding:0 12px;border:1px solid rgba(141,190,222,.18);border-radius:12px;background:rgba(255,255,255,.045);color:#b8cfe3;font-size:10px;font-weight:700}
+          .lc-order-section{display:flex;flex-direction:column;gap:12px}
+          .lc-section-heading{display:flex;align-items:center;justify-content:space-between;padding:0 2px}
+          .lc-section-heading>div>span{font-size:9px;letter-spacing:1.3px;color:#65bce9;font-weight:900}
+          .lc-section-heading h2{margin:4px 0 0;font-size:19px;letter-spacing:-.3px;color:#eff7ff}
+          .lc-count{display:grid;place-items:center;min-width:29px;height:29px;padding:0 8px;border-radius:10px;background:#102c46;color:#78caff;font-size:11px;font-weight:900}
+          .lc-order-card{padding:15px!important;border:1px solid rgba(90,155,201,.2)!important;border-radius:18px!important;background:linear-gradient(145deg,#10263d,#0c1c2e)!important;color:#eef7ff!important;box-shadow:0 9px 24px rgba(0,0,0,.14)!important}
+          .lc-order-card h3{color:#f2f8ff!important;font-size:15px!important}
+          .lc-order-card p,.lc-order-card .mo-card-foot{color:#9eb6cd!important}
+          .lc-order-card .mo-card-actions{display:flex;gap:7px;flex-wrap:wrap}
+          .lc-order-card .mo-card-actions button{min-height:36px;padding:0 10px;font-size:10px}
+          .lc-empty{padding:25px 17px;text-align:center;border:1px dashed rgba(106,173,218,.25);border-radius:19px;background:rgba(14,36,57,.5)}
+          .lc-empty-icon{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 12px;border-radius:15px;background:rgba(28,155,220,.12);color:#69d0ff;font-size:22px}
+          .lc-empty h3{margin:0 0 5px;color:#eff7ff;font-size:16px}
+          .lc-empty p{margin:0 auto 16px;max-width:290px;color:#9eb6cd;font-size:12px;line-height:1.5}
+          .lc-empty-button{min-height:43px}
+          body.lc-mechanic-app-mode .modal-backdrop{align-items:flex-start!important;padding:12px 10px calc(12px + env(safe-area-inset-bottom))!important;overflow:auto}
+          body.lc-mechanic-app-mode .mo-modal{width:min(100%,680px)!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important;margin:auto!important;border:1px solid rgba(83,168,222,.25)!important;border-radius:21px!important;background:#0c1c2e!important;color:#eff7ff!important;box-shadow:0 24px 70px rgba(0,0,0,.48)!important}
+          body.lc-mechanic-app-mode .mo-modal h3,body.lc-mechanic-app-mode .mo-modal h2,body.lc-mechanic-app-mode .mo-modal label,body.lc-mechanic-app-mode .mo-modal .mo-section h3{color:#edf7ff}
+          body.lc-mechanic-app-mode .mo-modal p,body.lc-mechanic-app-mode .mo-modal small{color:#9eb6cd}
+          body.lc-mechanic-app-mode .mo-modal input,body.lc-mechanic-app-mode .mo-modal select,body.lc-mechanic-app-mode .mo-modal textarea{background:#102941!important;color:#f3f9ff!important;border:1px solid #294966!important;border-radius:11px!important}
+          body.lc-mechanic-app-mode .mo-modal input::placeholder,body.lc-mechanic-app-mode .mo-modal textarea::placeholder{color:#7894ae}
+          body.lc-mechanic-app-mode .mo-modal .mo-section{border-top:1px solid rgba(125,181,218,.16);padding-top:15px}
+          body.lc-mechanic-app-mode .mo-modal .panel-heading{position:sticky;top:0;z-index:4;padding:13px;background:rgba(12,28,46,.96);backdrop-filter:blur(15px);border-bottom:1px solid rgba(125,181,218,.16)}
+          body.lc-mechanic-app-mode .mo-modal .modal-actions{position:sticky;bottom:0;padding:12px;background:rgba(12,28,46,.96);backdrop-filter:blur(15px);border-top:1px solid rgba(125,181,218,.16)}
+          @keyframes lcRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+          @media(max-width:700px){body.lc-mechanic-app-mode .content{padding-left:14px!important;padding-right:14px!important}.lc-hero{padding:19px}.lc-header{gap:7px}.lc-brand img{width:39px;height:39px}.lc-online{font-size:8px;padding:7px}.lc-lock{font-size:10px;padding:8px}.lc-order-card .mo-card-foot{align-items:flex-start;gap:10px}.lc-order-card .mo-card-actions{width:100%}.lc-order-card .mo-card-actions button{flex:1}}
+          @media(prefers-reduced-motion:reduce){.lc-workspace{animation:none!important}.lc-primary{transition:none!important}}
+          """)
+          # Remove owner-only dashboard labels from the page shell so a stale static
+          # owner dashboard can never flash after authentication.
+          html=root/"index.html"
+          h=html.read_text()
+          h=h.replace('<div class="eyebrow">PANEL DE CONTROL</div>','<div class="eyebrow">LUBRICENTER · TALLER</div>')
+          html.write_text(h)
+          print("Role declarations, Orders UI, navigation and touch styles repaired.")
+          PY
+
+          node --check stage/assets/www/app.js
+          unzip -t artifact/app-debug.apk >/dev/null
+
+      - name: Browser QA for real mechanic actions
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          (cd stage/assets/www && python3 -m http.server 8000 >/tmp/lubri-http.log 2>&1 &)
+          cat > qa.cjs <<'JS'
+          const { chromium } = require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+            const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:3});
+            const errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
+            await page.route('**/*',route=>{
+              const u=new URL(route.request().url());
+              if(u.hostname==='127.0.0.1') return route.continue();
+              return route.abort();
+            });
+            await page.goto('http://127.0.0.1:8000',{waitUntil:'networkidle'});
+            await page.waitForSelector('#auth-screen:not([hidden])');
+            await page.fill('#auth-pin','123456');
+            await page.fill('#auth-pin-confirm','123456');
+            await page.click('.auth-submit');
+            await page.waitForSelector('.lc-workspace');
+            if(await page.locator('body').innerText().then(t=>t.includes('Ingresos del mes')||t.includes('PANEL DE CONTROL'))) throw new Error('Se mostró contenido del panel propietario');
+            await page.click('[data-mo-new]');
+            await page.waitForSelector('#mo-form');
+            await page.fill('#mo-form [name="plate"]','AA123BB');
+            await page.fill('#mo-form [name="brand"]','Ford');
+            await page.fill('#mo-form [name="model"]','Focus');
+            await page.locator('#mo-form [type="submit"]').click();
+            await page.waitForSelector('.lc-order-card');
+            if(!(await page.locator('.lc-order-card').innerText()).includes('AA123BB')) throw new Error('La orden no apareció luego de guardarla');
+            await page.locator('#nav [data-view="inventory"]').click();
+            await page.waitForFunction(()=>document.querySelector('#nav [data-view="inventory"]')?.classList.contains('active'));
+            await page.locator('#nav [data-view="mechanic"]').click();
+            await page.waitForSelector('.lc-order-card');
+            const downloadPromise=page.waitForEvent('download');
+            await page.click('#backup');
+            const download=await downloadPromise;
+            if(!download.suggestedFilename().endsWith('.json')) throw new Error('La copia no se descargó como JSON');
+            const chooserPromise=page.waitForEvent('filechooser');
+            await page.click('#restore-backup');
+            await chooserPromise;
+            await page.click('[data-lc-lock]');
+            await page.waitForSelector('#auth-screen:not([hidden])');
+            if(errors.length) throw new Error('Errores JS: '+errors.join(' | '));
+            console.log('QA OK: PIN mecánico, sin panel propietario, abrir/guardar orden, Stock, copia JSON, carga de base y bloqueo.');
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node qa.cjs
+
+      - name: Sign and verify repaired APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager 'build-tools;35.0.0' >/dev/null
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          zip -q -u artifact/app-debug.apk stage/assets/www/app.js stage/assets/www/styles.css stage/assets/www/index.html
+          "$BT/zipalign" -f 4 artifact/app-debug.apk stage/aligned.apk
+          keytool -genkeypair -v -keystore stage/lubricenter-beta.keystore -storepass android -keypass android -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          "$BT/apksigner" sign --ks stage/lubricenter-beta.keystore --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out Lubricenter-Mecanico-Android-Beta-Reparada.apk stage/aligned.apk
+          "$BT/apksigner" verify --verbose Lubricenter-Mecanico-Android-Beta-Reparada.apk
+          unzip -t Lubricenter-Mecanico-Android-Beta-Reparada.apk >/dev/null
+          sha256sum Lubricenter-Mecanico-Android-Beta-Reparada.apk
+          ls -lh Lubricenter-Mecanico-Android-Beta-Reparada.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lubricenter-Mecanico-Android-Beta-Reparada
+          path: Lubricenter-Mecanico-Android-Beta-Reparada.apk
+          retention-days: 30
