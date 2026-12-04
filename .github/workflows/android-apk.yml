@@ -5,7 +5,7 @@ on:
   push:
     branches: [ main ]
     paths:
-      - 'Lubricenter-Android-Nativo-1.8.8.31-PROYECTO.zip'
+      - 'Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip'
       - '.github/workflows/android-apk.yml'
 
 permissions:
@@ -22,7 +22,7 @@ jobs:
         id: project
         shell: bash
         run: |
-          ARCHIVE="$GITHUB_WORKSPACE/Lubricenter-Android-Nativo-1.8.8.31-PROYECTO.zip"
+          ARCHIVE="$GITHUB_WORKSPACE/Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip"
           test -f "$ARCHIVE"
           unzip -t "$ARCHIVE"
           mkdir -p "$RUNNER_TEMP/lubricenter-project"
