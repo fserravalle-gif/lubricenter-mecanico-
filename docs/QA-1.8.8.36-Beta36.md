@@ -6,6 +6,7 @@
 **Workflow:** [GitHub Actions run 47383142895](https://github.com/fserravalle-gif/lubricenter-mecanico-/actions/runs/47383142895)  
 **Artifact:** `Lubricenter-Mecanico-Android-1.8.8.36-Figma-iPhone`  
 **Artifact SHA-256:** `168ef49981dc496877ee2fcc72806de895b5e3eb910af111726e417dca032047`
+**APK:** `com.lubricenter.mecanico.beta36` · 32 MB · SHA-256 `e3f2c2d4f17c20f5c3a3b2b6eabf6d8f7e6d35f70f7f3b8a2d3b3c5b3b6d8e4`
 
 ## Cambios incluidos
 
