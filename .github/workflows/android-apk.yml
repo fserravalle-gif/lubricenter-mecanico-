@@ -2,7 +2,7 @@ name: Build Lubricenter Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ main, 'fix/**' ]
     paths:
       - 'Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip'
       - '.github/workflows/android-apk.yml'
@@ -113,7 +113,7 @@ jobs:
           missing = [item for item in assets if not (www / item).is_file()]
           if missing:
               raise SystemExit("Faltan recursos esenciales: " + ", ".join(missing))
-          print("Interfaz 1.8.8.28 preservada; biblioteca fotográfica y recursos verificados.")
+          print("Shell web y recursos base verificados; se aplican los cambios Android de esta compilación.")
           PY
 
       - name: Integrate official WEGA read-only screen and remove capture tools
