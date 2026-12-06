@@ -726,6 +726,24 @@ jobs:
         shell: bash
         run: gradle --no-daemon --init-script "$RUNNER_TEMP/kotlin-compat.init.gradle" -p "${{ steps.project.outputs.project_dir }}" :app:assembleDebug
 
+      - name: Verify APK signature, package and version
+        shell: bash
+        run: |
+          PROJECT="${{ steps.project.outputs.project_dir }}"
+          APK="$PROJECT/app/build/outputs/apk/debug/app-debug.apk"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          AAPT="$(find "$SDK_ROOT/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -s "$APK"
+          test -x "$APKSIGNER"
+          test -x "$AAPT"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          printf '%s\n' "$BADGING"
+          grep -q "com.lubricenter.mecanico.beta39" <<< "$BADGING"
+          grep -q "versionCode='18839'" <<< "$BADGING"
+          grep -q "versionName='1.8.8.39-beta39'" <<< "$BADGING"
+          sha256sum "$APK"
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:
