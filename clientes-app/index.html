@@ -15,11 +15,11 @@
 .welcome h1{font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif;font-size:clamp(24px,4.2vw,33px);font-weight:750;line-height:1.12;letter-spacing:-.85px;margin:7px 0 12px}
 .welcome h1 em{font-style:normal;color:#79caff}
 .welcome-marquee{width:100%;overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.welcome-track{display:flex;width:max-content;align-items:center;gap:64px;animation:welcome-glide-right 34s linear infinite}
-.welcome-track span{flex:0 0 auto;font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif;font-size:clamp(12px,1.5vw,14px);font-weight:500;letter-spacing:.22px;color:#c3d3e2;line-height:1.7}
-@keyframes welcome-glide-right{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.welcome-track{display:flex;width:max-content;align-items:center;gap:64px;animation:welcome-glide-left 34s linear infinite}
+.welcome-track span{flex:0 0 auto;font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif;font-size:clamp(13px,1.6vw,15px);font-weight:500;letter-spacing:.22px;color:#c3d3e2;line-height:1.7}
+@keyframes welcome-glide-left{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .welcome-marquee:hover .welcome-track{animation-play-state:paused}
-@media(max-width:560px){.brand-banner{height:clamp(215px,58vw,270px)}.welcome{padding:15px 0 11px}.welcome-track{gap:42px;animation-duration:38s}.welcome-track span{font-size:12px}}
+@media(max-width:560px){.brand-banner{height:clamp(215px,58vw,270px)}.welcome{padding:15px 0 11px}.welcome-track{gap:42px;animation-duration:38s}.welcome-track span{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.welcome-track{animation:none;transform:none}.welcome-marquee{mask-image:none}}
 
 :root{color-scheme:dark;--bg:#07111f;--panel:#101d2b;--panel2:#142538;--line:#24384d;--muted:#91a5b9;--text:#f2f7fc;--blue:#168cff;--cyan:#65c4ff;--green:#4bd5a0}
@@ -93,7 +93,6 @@
 <section class="hero"><div><div class="eyebrow">LUBRICENTER · TU TALLER, BAJO CONTROL</div><h1>Tu auto en las <em>mejores manos.</em></h1><p>Encontrá productos, consultá nuestros servicios y solicitá tu turno. Te confirmamos disponibilidad por WhatsApp.</p><div class="actions"><button class="btn primary" type="button" data-screen="services">Servicios</button><button class="btn secondary" type="button" data-screen="booking">Solicitar turno</button></div>
 <div class="contact-strip" aria-label="Contacto Lubricenter">
 <a class="contact-item" href="mailto:lubricenterclorinda@gmail.com"><span class="contact-icon">✉</span><span><small>Correo electrónico</small><b>lubricenterclorinda@gmail.com</b></span></a>
-<a class="contact-item" href="https://wa.me/5493718665047" target="_blank" rel="noopener"><span class="contact-icon">◉</span><span><small>Mensajes únicamente por WhatsApp</small><b>+54 9 3718 66-5047</b></span></a>
 <div class="contact-item"><span class="contact-icon">⌖</span><span><small>Ubicación</small><b>Clorinda, Formosa</b></span></div>
 </div><div class="social-links" aria-label="Redes sociales oficiales">
 <a class="social-link instagram" href="https://www.instagram.com/reel/Dgh1IZ_Rsf-/?bqrl=MW41Z216cWwzYTBkYw==" target="_blank" rel="noopener noreferrer" aria-label="Seguir a Lubricenter en Instagram">
