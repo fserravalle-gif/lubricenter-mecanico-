@@ -1,4 +1,4 @@
-name: Build Lubricenter Android APK # premium mechanic workbench 1.8.8.40 nav-fixed-string-check
+name: Build Lubricenter Android APK # premium mechanic workbench 1.8.8.40 nav-validation-fixed
 on:
   workflow_dispatch:
   push:
@@ -593,7 +593,7 @@ jobs:
           grep -q 'auth-enter' "$WEB/app.js"
           grep -q 'app-enter' "$WEB/app.js"
           grep -q '.app-shell\[hidden\]' "$WEB/styles.css"
-          grep -q "var onlyWorkshopViews=['home','mechanic','wega','inventory'];" "$WEB/app.js"
+          grep -Fq "var onlyWorkshopViews=['home','mechanic','wega','inventory'];" "$WEB/app.js"
           grep -q 'data-view="mechanic"' "$WEB/index.html"
           grep -q 'data-view="inventory"' "$WEB/index.html"
           ! grep -q 'data-view="vehicles"' "$WEB/index.html"
