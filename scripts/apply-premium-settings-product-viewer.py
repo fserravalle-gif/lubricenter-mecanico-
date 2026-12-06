@@ -161,6 +161,15 @@ css_text = css.read_text()
 if "1.8.8.43 · Centro de configuración" not in css_text:
     css.write_text(css_text + "\n" + extra + "\n")
 
+sw = web / "sw.js"
+sw_text = sw.read_text()
+import re
+sw_text, count = re.subn(r"const CACHE = '[^']+';", "const CACHE = 'lubricenter-android-mecanico-v1-8-8-43-premium-settings-viewer';", sw_text, count=1)
+if count != 1:
+    raise SystemExit("No se pudo actualizar la caché de la beta 1.8.8.43")
+sw.write_text(sw_text)
+
+
 checks = ["data-lc-open-settings","window.__lcPremiumSettingsViewer","data-lc-zoom-in","dos dedos","premiumSettings.v1"]
 for item in checks:
     if item not in js:
