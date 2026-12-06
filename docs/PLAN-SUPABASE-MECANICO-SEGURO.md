@@ -10,7 +10,7 @@
 - La reparación fue empaquetada como artefacto `Lubricenter-Mecanico-Android-Beta-Reparada` en GitHub Actions run 47397434287.
 - El workflow usa una clave Android de depuración generada durante el job. Esto **no equivale** a una firma comercial de producción y no debe presentarse como tal.
 - La rama todavía no contiene una integración Supabase operativa.
-- La inspección documentada previamente encontró ambos proyectos Supabase sin tablas de negocio ni usuarios Auth. El intento de volver a consultar el proyecto desde el conector falló; por lo tanto, este documento no afirma que ese estado haya sido revalidado hoy.
+- La inspección histórica que describía los proyectos sin tablas de negocio quedó superada por la revalidación actual documentada en la sección 8: el proyecto activo ya contiene el catálogo público, pero todavía no tiene usuarios Auth ni roles.
 - No se encontró una exportación actual de los datos reales de PC lista para importar.
 
 ## 2. Límites de permisos obligatorios
