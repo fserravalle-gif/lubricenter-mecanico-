@@ -26,7 +26,7 @@ if "const moFilter=e.target.closest('[data-mo-filter]')" not in js:
     needle = "const moEdit=e.target.closest('[data-mo-edit]');"
     if needle not in js:
         raise SystemExit('No se encontró el controlador de edición de órdenes')
-    js = js.replace(needle, "const moFilter=e.target.closest('[data-mo-filter]');if(moFilter);mechanicOrderFilter=moFilter.dataset.moFilter;render();return;}"+needle, 1)
+    js = js.replace(needle, "const moFilter=e.target.closest('[data-mo-filter]');if(moFilter){mechanicOrderFilter=moFilter.dataset.moFilter;render();return;}"+needle, 1)
 
 if 'localStorage.setItem(MECHANIC_BACKUP_STAMP' not in js:
     needle = "a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Copia del Mecánico descargada."
