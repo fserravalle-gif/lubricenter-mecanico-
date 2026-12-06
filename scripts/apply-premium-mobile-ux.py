@@ -28,7 +28,7 @@ home=r'''function mechanicHomeView(){
  const products=(db.products||[]).length;
  shell(`<section class="mechanic-home">
   <header class="mh-header">
-   <div class="mh-brand"><img src="/icons/icon-512.png" alt="Logo oficial Lubricenter"><div><b>LUBRICENTER</b><small>HERRAMIENTA DE TALLER</small></div></div>
+   <div class="mh-brand"><img src="/assets/lubricenter-logo.svg" alt="Logotipo oficial Lubricenter"><div><b>LUBRICENTER</b><small>HERRAMIENTA DE TALLER</small></div></div>
    <span class="mh-status">● ${navigator.onLine?'EN LÍNEA':'MODO OFFLINE'}</span>
   </header>
   <section class="mh-welcome">
