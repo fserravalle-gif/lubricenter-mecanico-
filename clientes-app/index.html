@@ -57,6 +57,14 @@
 .screen-actions .btn{flex:1;min-height:44px}
 #services-view .service-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 #booking-view .booking{max-width:720px}
+.social-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px;max-width:520px}
+.social-link{display:flex;align-items:center;gap:9px;min-width:0;padding:10px 12px;border:1px solid #293d50;border-radius:12px;background:#0e1d2b;color:var(--text);text-decoration:none;transition:transform .18s ease,border-color .18s ease}
+.social-link:active{transform:scale(.98)}
+.social-link svg{width:28px;height:28px;flex:none}
+.social-link small{display:block;color:var(--muted);font-size:8px;line-height:1.2;margin-bottom:3px}
+.social-link b{display:block;font-size:10px;line-height:1.2}
+.social-link.instagram{border-color:#8b3d7555}.social-link.facebook{border-color:#1877f255}
+@media(max-width:560px){.social-links{max-width:none}.social-link{padding:9px 8px;gap:7px}.social-link b{font-size:9px}.social-link svg{width:25px;height:25px}}
 @media(max-width:560px){.contact-strip{grid-template-columns:1fr}.contact-item{min-height:48px}.contact-item b{font-size:10px}.screen-view{padding-top:8px}}
 @media(max-width:380px){#services-view .service-grid{gap:5px}#services-view .service{min-height:108px}}
 </style>
@@ -70,7 +78,13 @@
 <a class="contact-item" href="mailto:lubricenterclorinda@gmail.com"><span class="contact-icon">✉</span><span><small>Correo electrónico</small><b>lubricenterclorinda@gmail.com</b></span></a>
 <a class="contact-item" href="https://wa.me/5493718665047" target="_blank" rel="noopener"><span class="contact-icon">◉</span><span><small>Mensajes únicamente por WhatsApp</small><b>+54 9 3718 66-5047</b></span></a>
 <div class="contact-item"><span class="contact-icon">⌖</span><span><small>Ubicación</small><b>Clorinda, Formosa</b></span></div>
-</div></div><aside class="hero-card"><b>Atención personalizada</b><span>¿No encontrás el filtro o repuesto que buscás? Escribinos con los datos de tu vehículo y te ayudamos a encontrar la aplicación correcta.</span></aside></section>
+</div><div class="social-links" aria-label="Redes sociales oficiales">
+<a class="social-link instagram" href="https://www.instagram.com/reel/Dgh1IZ_Rsf-/?bqrl=MW41Z216cWwzYTBkYw==" target="_blank" rel="noopener noreferrer" aria-label="Seguir a Lubricenter en Instagram">
+<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ig-gradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FFB347"/><stop offset=".48" stop-color="#E1306C"/><stop offset="1" stop-color="#833AB4"/></linearGradient></defs><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="url(#ig-gradient)" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="url(#ig-gradient)" stroke-width="2.2"/><circle cx="17.6" cy="6.7" r="1.25" fill="#E1306C"/></svg>
+<span><small>Instagram</small><b>Seguinos en Instagram</b></span></a>
+<a class="social-link facebook" href="https://www.facebook.com/share/r/1FMgj6fNAR/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="Seguir a Lubricenter en Facebook">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.875 11.85v-8.38H7.08V12h3.045V9.35c0-3.005 1.79-4.665 4.53-4.665 1.312 0 2.685.235 2.685.235v2.95h-1.512c-1.49 0-1.953.925-1.953 1.875V12h3.325l-.532 3.47h-2.793v8.38A12.003 12.003 0 0 0 24 12"/></svg>
+<span><small>Facebook</small><b>Encontranos en Facebook</b></span></a></div></div><aside class="hero-card"><b>Atención personalizada</b><span>¿No encontrás el filtro o repuesto que buscás? Escribinos con los datos de tu vehículo y te ayudamos a encontrar la aplicación correcta.</span></aside></section>
 </div><section class="section screen-view" id="services-view" hidden><div class="screen-nav"><button class="back-btn" type="button" data-screen="home">← Inicio</button><span class="eyebrow">LUBRICENTER</span></div><div class="section-head"><div><div class="eyebrow">MANTENIMIENTO</div><h2>Servicios</h2><p>Elegí el trabajo que necesitás y pedí tu turno.</p></div></div><div class="service-grid" id="services"><div class="loading">Cargando servicios…</div></div><div class="screen-actions"><button class="btn primary" type="button" data-screen="booking">Solicitar turno</button><button class="btn secondary" type="button" data-screen="home">Volver al inicio</button></div></section>
 <section class="section screen-view" id="booking-view" hidden><div class="screen-nav"><button class="back-btn" type="button" data-screen="home">← Inicio</button><span class="eyebrow">LUBRICENTER</span></div><div class="section-head"><div><div class="eyebrow">RESERVAS</div><h2>Solicitá tu turno</h2><p>Completá tus datos. La solicitud queda pendiente de confirmación.</p></div></div><div class="booking"><form id="booking-form"><div class="form-grid">
 <div class="field"><label for="customer">Nombre y apellido *</label><input id="customer" name="customer_name" required minlength="2" maxlength="80" autocomplete="name"></div>
