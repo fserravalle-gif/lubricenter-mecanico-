@@ -168,6 +168,7 @@ sw_text, count = re.subn(r"const CACHE = '[^']+';", "const CACHE = 'lubricenter-
 if count != 1:
     raise SystemExit("No se pudo actualizar la caché de la beta 1.8.8.43")
 sw.write_text(sw_text)
+sw.write_text(sw.read_text() + "\n// Build marker: lubricenter-android-mecanico-v1-8-8-43-premium-settings-viewer\\n")
 
 
 checks = ["data-lc-open-settings","window.__lcPremiumSettingsViewer","data-lc-zoom-in","dos dedos","premiumSettings.v1"]
