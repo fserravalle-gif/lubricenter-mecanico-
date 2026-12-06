@@ -141,8 +141,6 @@ jobs:
               "Lubricenter · Mecánico 1.8.8.27 · Fotos curadas offline · 2010–2027",
               "Lubricenter · Mecánico 1.8.8.41 · Fotos curadas offline · 2010–2027"
           )
-          html = html.replace('src="/assets/lubricenter-logo.svg"', 'src="/icons/icon-512.png"')
-          html = html.replace('src="/assets/lubricenter-logo-monocromo.svg"', 'src="/icons/icon-192.png"')
           html = html.replace(
               'data-view="mechanic"><span>▣</span> Órdenes de reparación',
               'data-view="mechanic"><span>▣</span> Órdenes'
@@ -158,8 +156,6 @@ jobs:
           html_file.write_text(html)
           app_file = www / "app.js"
           app_js = app_file.read_text()
-          app_js = app_js.replace("/assets/lubricenter-logo.svg", "/icons/icon-512.png")
-          app_js = app_js.replace("/assets/lubricenter-logo-monocromo.svg", "/icons/icon-192.png")
           app_file.write_text(app_js)
 
           # No se agregan rediseños CSS. Se conserva íntegro el diseño aprobado de 1.8.8.28.
