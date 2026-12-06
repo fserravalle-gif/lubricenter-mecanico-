@@ -104,7 +104,29 @@ Consulta directa al proyecto Supabase `granmbgyeajfhgydwqet` (PostgreSQL 17.11),
 Esta comprobación actualiza la inspección anterior: el proyecto activo sí tiene catálogo y servicios, pero todavía no tiene identidad, roles ni sincronización multiusuario. No se aplicó ninguna migración ni se habilitó Auth. La app debe seguir tratándose como local-first hasta completar el diseño y las pruebas de autorización.
 
 
-## 9. Próximo paso técnico seguro
+## 9. Revisión ampliada de superficie pública — 6 de diciembre de 2026
+
+Se inspeccionaron columnas, claves foráneas, políticas RLS, grants, vistas y funciones de `public` en el proyecto activo:
+
+- El catálogo contiene 19 productos, 3 segmentos, 15 compatibilidades y 8 relaciones de kits; servicios contiene 5 filas. Solicitudes de turnos no tiene filas actualmente.
+- `products.price_ars` es precio de venta y queda legible para `anon` y `authenticated` porque la tabla completa tiene SELECT público para productos activos. No se detectaron columnas de costo, margen o rentabilidad en `products`.
+- `services.price_from_ars` también es visible públicamente por la política de lectura de servicios activos.
+- `app_settings` permite lectura pública de sus dos claves (`business_name`, `whatsapp_number`). No se copiaron ni publicaron sus valores en esta bitácora.
+- `appointment_requests` no concede SELECT, UPDATE ni DELETE a `anon` o `authenticated`; solo INSERT y la política exige `status = 'solicitado'`. Los checks limitan longitudes, fecha y franja horaria.
+- No hay vistas en `public`, ni esquema `private`/ `api` creado para la aplicación, ni funciones de autenticación propias. Las funciones existentes son solo `rls_auto_enable` y `set_updated_at`.
+
+### Decisiones antes de habilitar la siguiente fase
+
+1. Mantener el precio de venta público por ahora, dado que el catálogo está diseñado para clientes; confirmar en revisión funcional si se quiere mostrar precio o solo “consultar”. Nunca agregar costo/margen a estas tablas públicas.
+2. Mantener solicitudes de turnos sin lectura pública. Antes de abrir el formulario a tráfico real, añadir protección contra abuso (por ejemplo, validación anti-bot y límites de frecuencia en una capa de servidor/Edge Function); RLS no es un limitador de tasa.
+3. Diseñar los perfiles de personal en un esquema no expuesto, con vínculo activo usuario–taller–rol y autorización comprobada en servidor. No usar metadata editable del usuario como fuente de permisos.
+4. Resolver el alta inicial del propietario mediante un procedimiento de bootstrap controlado, sin crear cuentas ni asignar roles por suposición.
+5. Mantener el esquema multiusuario y las escrituras de órdenes fuera de producción hasta disponer de dos identidades de prueba y superar pruebas negativas de aislamiento.
+
+No se ejecutó DDL ni se alteraron grants, filas, usuarios o configuración Auth durante esta revisión.
+
+
+## 10. Próximo paso técnico seguro
 
 1. Revalidar el proyecto Supabase correcto (`Lubricenter`, no cambiar a `Lubricenter Gestión`) y su URL/ID.
 2. Consultar documentación y changelog actuales de Supabase antes de definir sintaxis final.
