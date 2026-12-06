@@ -22,29 +22,36 @@ js=js.replace(new_views,new_views+nav_setup,1)
 landing="view='mechanic';render();updateConnectionStatus();"
 if landing not in js: raise SystemExit("No se encontró el inicio de sesión Mecánico")
 js=js.replace(landing,"view='home';render();updateConnectionStatus();",1)
-home=r'''function mechanicHomeView(){
+home=r''function mechanicHomeView(){
  const orders=(db.mechanicOrders||[]).filter(o=>!o.mechanicUserId||o.mechanicUserId===currentUser?.id||currentUser?.id==='mechanic-local');
- const active=orders.filter(o=>!['finalizada','finalizado','anulado'].includes(String(o.status||'').trim().toLocaleLowerCase('es-AR'))).length;
- const products=(db.products||[]).length;
+ const empty=orders.length===0;
  shell(`<section class="mechanic-home">
   <header class="mh-header">
    <div class="mh-brand"><img src="/assets/lubricenter-logo.svg" alt="Logotipo oficial Lubricenter"><div><b>LUBRICENTER</b><small>HERRAMIENTA DE TALLER</small></div></div>
-   <span class="mh-status">● ${navigator.onLine?'EN LÍNEA':'MODO OFFLINE'}</span>
+   <span class="mh-status">● ${navigator.onLine?'EN LÍNEA · DATOS LOCALES':'OFFLINE · DATOS LOCALES'}</span>
   </header>
-  <section class="mh-welcome">
-   <span class="mh-eyebrow">TU JORNADA, BAJO CONTROL</span>
-   <h2>Hola, Mecánico</h2>
-   <p>Todo lo que necesitás para trabajar, en un solo lugar.</p>
-   <button type="button" class="mh-new-order" data-mo-new>＋ NUEVA ORDEN DE TRABAJO</button>
+  <section class="mh-control">
+   <div class="mh-control-top"><span class="mh-eyebrow">PANEL DE CONTROL</span><button type="button" class="mh-lock" data-lock-app>Bloquear</button></div>
+   <h1>Lubricenter <span>•</span> Órdenes de reparación</h1>
+   <p>Órdenes de reparación, inspección y diagnóstico. Acceso de consulta a catálogos y stock, sin costos ni finanzas.</p>
+   <div class="mh-actions">
+    <button type="button" class="mh-new-order" data-mo-new>＋ NUEVA ORDEN</button>
+    <button type="button" class="mh-load-test" data-load-test-base>Cargar base de prueba</button>
+   </div>
   </section>
-  <section class="mh-quick-grid" aria-label="Accesos rápidos">
-   <button type="button" class="mh-quick-card" data-view="mechanic"><span class="mh-quick-icon">▣</span><span class="mh-quick-copy"><b>Órdenes</b><small>Ver y continuar trabajos</small></span><strong>${active}</strong></button>
-   <button type="button" class="mh-quick-card" data-view="wega"><span class="mh-quick-icon">◈</span><span class="mh-quick-copy"><b>Catálogo WEGA</b><small>Buscar códigos y aplicaciones</small></span><span class="mh-iquck-arrow">›</span></button>
-   <button type="button" class="mh-quick-card" data-view="inventory"><span class="mh-quick-icon">▤</span><span class="mh-quick-copy"><b>Consulta de stock</b><small>Disponibilidad de productos</small></span><strong>${products}</strong></button>
-   <button type="button" class="mh-quick-card" data-mo-new><span class="mh-quick-icon">＋</span><span class="mh-quick-copy"><b>Nueva inspección</b><small>Iniciar una orden rápidamente</small></span><span class="mh-quick-arrow">›</span></button>
+  <section class="mh-orders-panel">
+   <div class="mh-orders-heading"><div><b>LUBRICENTER <span>•</span> TALLER</b><h2>Órdenes de trabajo</h2></div><span class="mh-order-count">${orders.length} ${orders.length===1?'ORDEN':'ÓRDENES'}</span></div>
+   <p class="mh-orders-subtitle">Órdenes de reparación, inspección y diagnóstico</p>
+   ${empty?'<div class="mh-empty"><span class="mh-empty-icon">▤</span><b>Todavía no hay órdenes</b><p>Creá la primera para iniciar una inspección.</p></div>':'<div class="mh-order-list" data-home-order-list></div>'}
   </section>
-  <p class="mh-home-note">Información local protegida · Sin acceso a costos ni administración</p>
+  <footer class="mh-footer">Powered by Netlify <span>·</span> Herramienta de taller</footer>
  </section>`);
+ const lock=document.querySelector('[data-lock-app]');
+ if(lock)lock.addEventListener('click',function(){if(typeof showAuth==='function')showAuth();});
+ const load=document.querySelector('[data-load-test-base]');
+ if(load)load.addEventListener('click',function(){if(typeof loadDemoData==='function')loadDemoData();else if(typeof loadTestData==='function')loadTestData();else{load.disabled=true;load.textContent='Base de prueba no disponible';}});
+ const list=document.querySelector('[data-home-order-list]');
+ if(list)list.innerHTML=orders.slice(0,5).map(o=>'<article class="mh-order-row"><b>'+String(o.vehicle||o.vehicleName||'Vehículo').replace(/[<>]/g,'')+'</b><span>'+String(o.status||'En curso').replace(/[<>]/g,'')+'</span></article>').join('');
 }'''
 js,count=re.subn(r'function mechanicHomeView\(\)\{.*?\n\}\n\nfunction mechanicOrdersView\(',home+'\n\nfunction mechanicOrdersView(',js,count=1,flags=re.S)
 if count!=1: raise SystemExit("No se pudo actualizar la pantalla de inicio Mecánico")
