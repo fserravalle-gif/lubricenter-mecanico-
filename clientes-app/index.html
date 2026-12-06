@@ -292,7 +292,7 @@ window.addEventListener('online',()=>{updateConnection();load();});
 window.addEventListener('offline',updateConnection);
 updateConnection();
 
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(reg=>reg.update()).catch(err=>console.warn('PWA no disponible en este navegador',err)));
 load();
 </script>
 
