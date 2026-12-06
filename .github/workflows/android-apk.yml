@@ -586,7 +586,7 @@ jobs:
           node --check "$WEB/sw.js"
           grep -q 'data-lc-open-settings' "$WEB/app.js"
           grep -q 'data-lc-zoom-in' "$WEB/app.js"
-          grep -q '\\.wega-product-card,.mo-stock-result,.mo-part-row' "$WEB/app.js"
+          grep -Fq '.wega-product-card,.mo-stock-result,.mo-part-row' "$WEB/app.js"
           grep -q 'lubricenter-android-mecanico-v1-8-8-44-premium-settings-viewer' "$WEB/sw.js"
           echo "Configuración premium, preferencias persistentes y visor táctil verificados."
 
