@@ -39,9 +39,9 @@ home=r'''function mechanicHomeView(){
   </section>
   <section class="mh-quick-grid" aria-label="Accesos rápidos">
    <button type="button" class="mh-quick-card" data-view="mechanic"><span class="mh-quick-icon">▣</span><span class="mh-quick-copy"><b>Órdenes</b><small>Ver y continuar trabajos</small></span><strong>${active}</strong></button>
-   <button type="button" class="mh-quick-card" data-view="wega"><span class="mh-quick-icon">◈</span><span class="mh-iquick-copy"><b>Catálogo WEGA</b><small>Buscar códigos y aplicaciones</small></span><span class="mh-iquck-arrow">›</span></button>
-   <button type="button" class="mh-quick-card" data-view="inventory"><span class="mh-quick-icon">▤</span><span class="mh-iquick-copy"><b>Consulta de stock</b><small>Disponibilidad de productos</small></span><strong>${products}</strong></button>
-   <button type="button" class="mh-iquick-card" data-mo-new><span class="mh-quick-icon">＋</span><span class="mh-quick-copy"><b>Nueva inspección</b><small>Iniciar una orden rápidamente</small></span><span class="mh-iquick-arrow">‾</span></button>
+   <button type="button" class="mh-quick-card" data-view="wega"><span class="mh-quick-icon">◈</span><span class="mh-quick-copy"><b>Catálogo WEGA</b><small>Buscar códigos y aplicaciones</small></span><span class="mh-iquck-arrow">›</span></button>
+   <button type="button" class="mh-quick-card" data-view="inventory"><span class="mh-quick-icon">▤</span><span class="mh-quick-copy"><b>Consulta de stock</b><small>Disponibilidad de productos</small></span><strong>${products}</strong></button>
+   <button type="button" class="mh-quick-card" data-mo-new><span class="mh-quick-icon">＋</span><span class="mh-quick-copy"><b>Nueva inspección</b><small>Iniciar una orden rápidamente</small></span><span class="mh-quick-arrow">›</span></button>
   </section>
   <p class="mh-home-note">Información local protegida · Sin acceso a costos ni administración</p>
  </section>`);
