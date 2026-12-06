@@ -157,7 +157,33 @@ $('#services').addEventListener('keydown',e=>{
  if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-service-id]')){e.preventDefault();e.target.click();}
 });
 
-async function load(){try{const [p,s]=await Promise.all([api('products?select=id,sku,brand,name,description,presentation,specs,image_path,price_ars,catalog_segments(slug,name),product_fitments(make,model,engine,year_from,year_to)&is_active=eq.true&order=sort_order.asc'),api('services?select=id,slug,name,description,duration_minutes,price_from_ars&is_active=eq.true&order=sort_order.asc')]);products=p||[];services=s||[];renderCategories();renderProducts();renderServices();$('#connection').textContent='Catálogo actualizado';}catch(e){$('#products').innerHTML='<div class="empty">No pudimos conectar el catálogo. Probá nuevamente o escribinos por WhatsApp.</div>';$('#services').innerHTML='<div class="empty">No se pudieron cargar los servicios.</div>';$('#connection').textContent='Sin conexión al catálogo';console.error(e);}}
+const CATALOG_CACHE_KEY='lubricenter-catalog-v1';
+function readCatalogCache(){try{const raw=localStorage.getItem(CATALOG_CACHE_KEY);if(!raw)return null;const data=JSON.parse(raw);return Array.isArray(data.products)&&Array.isArray(data.services)?data:null;}catch(_){return null;}}
+function saveCatalogCache(p,s){try{localStorage.setItem(CATALOG_CACHE_KEY,JSON.stringify({products:p,services:s,savedAt:new Date().toISOString()}));}catch(e){console.warn('No se pudo guardar caché local',e);}}
+function renderCatalogData(){renderCategories();renderProducts();renderServices();}
+async function load(){
+ const cached=readCatalogCache();
+ try{
+  const [p,s]=await Promise.all([
+   api('products?select=id,sku,brand,name,description,presentation,specs,image_path,price_ars,catalog_segments(slug,name),product_fitments(make,model,engine,year_from,year_to)&is_active=eq.true&order=sort_order.asc'),
+   api('services?select=id,slug,name,description,duration_minutes,price_from_ars&is_active=eq.true&order=sort_order.asc')
+  ]);
+  products=p||[];services=s||[];saveCatalogCache(products,services);renderCatalogData();
+  $('#connection').textContent='Catálogo actualizado';return;
+ }catch(e){
+  console.error('No se pudo actualizar el catálogo',e);
+  if(cached){
+   products=cached.products;services=cached.services;renderCatalogData();
+   const stamp=cached.savedAt?new Date(cached.savedAt).toLocaleString('es-AR'):'';
+   $('#connection').textContent='Catálogo guardado'+(stamp?' · '+stamp:'');
+   if(offlineNotice){offlineNotice.hidden=false;offlineNotice.textContent='Sin conexión. Estás viendo el último catálogo guardado en este dispositivo.';}
+  }else{
+   $('#products').innerHTML='<div class="empty">No pudimos conectar el catálogo y todavía no hay datos guardados. Revisá tu conexión o escribinos por WhatsApp.</div>';
+   $('#services').innerHTML='<div class="empty">No se pudieron cargar los servicios.</div>';
+   $('#connection').textContent='Sin conexión al catálogo';
+  }
+ }
+}
 $('#search').addEventListener('input',()=>{visibleProductCount=12;renderProducts();});
 $('#products').addEventListener('click',e=>{if(e.target.id==='show-more'){visibleProductCount+=12;renderProducts();}if(e.target.id==='show-less'){visibleProductCount=12;renderProducts();$('#productos').scrollIntoView({behavior:'smooth',block:'start'});}});
 $('#categories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;category=b.dataset.category;visibleProductCount=12;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));renderProducts();});
@@ -237,17 +263,17 @@ $('#product-dialog').addEventListener('click',e=>{if(e.target===$('#product-dial
 document.querySelectorAll('.bottom-nav [data-nav]').forEach(b=>b.addEventListener('click',()=>{
  const target=b.dataset.nav;
  if(target==='home'){showScreen('home');return;}
- if(target==='products'){showScreen('home');requestAnimationFrame(()=>$('#productos').scrollIntoView({behavior:'smooth',block:'start'}));return;}
+ if(target==='products'){showScreen('home');document.querySelectorAll('.bottom-nav [data-nav]').forEach(x=>x.classList.toggle('active',x.dataset.nav==='products'));requestAnimationFrame(()=>$('#productos').scrollIntoView({behavior:'smooth',block:'start'}));return;}
  showScreen(target);
 }));
 const offlineNotice=$('#offline-notice');
 function updateConnection(){
  const online=navigator.onLine;
  offlineNotice.hidden=online;
- $('#connection').textContent=online?'Catálogo actualizado':'Sin conexión · contenido guardado disponible';
+ $('#connection').textContent=online?(products.length?'Catálogo actualizado':'Conectando…'):'Sin conexión · catálogo guardado disponible';
  document.body.classList.toggle('is-offline',!online);
 }
-window.addEventListener('online',updateConnection);
+window.addEventListener('online',()=>{updateConnection();load();});
 window.addEventListener('offline',updateConnection);
 updateConnection();
 
