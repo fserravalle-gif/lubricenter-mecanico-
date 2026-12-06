@@ -16,7 +16,7 @@ if 'data-lc-open-settings' not in js:
     js = js.replace(home_anchor, gear + '  </header>\n  <section class="mh-control">', 1)
 
 feature = r"""
-/* Lubricenter 1.8.8.43 · Configuración premium y visor táctil de productos */
+/* Lubricenter 1.8.8.44 · Visor de productos mejorado */
 (function(){
  if(window.__lcPremiumSettingsViewer)return;window.__lcPremiumSettingsViewer=true;
  var KEY='lubricenter.mechanic.premiumSettings.v1';
@@ -63,7 +63,7 @@ feature = r"""
   if(!img||!img.src)return;
   if(img.closest('.mh-brand,.vehicle-diagram,.inspection-sheet,.vehicle-inspection'))return;
   var currentView=(typeof view!=='undefined'?view:'');
-  var card=img.closest('[data-product-id],[data-product-code],[data-product],.product-card,.product-item,.inventory-card,.product-tile,.catalog-product,.product,.inventory-item,article');
+  var card=img.closest('[data-product-id],[data-product-code],[data-product],.product-card,.product-item,.inventory-card,.product-tile,.catalog-product,.product,.inventory-item,.wega-product-card,.mo-stock-result,.mo-part-row,article');
   var context=(card||img.parentElement||img).innerText||img.alt||'';
   if(!card&&!/producto|filtro|aceite|repuesto|WEGA|MANN|MAHLE|FRAM/i.test((img.alt||'')+' '+context)&&currentView!=='inventory'&&currentView!=='wega')return;
   var title=img.alt||'Detalle del producto',code='',description='';
@@ -71,10 +71,15 @@ feature = r"""
    var heading=card.querySelector('h1,h2,h3,h4,[data-product-name],strong,b');
    if(heading&&safeText(heading.textContent))title=safeText(heading.textContent);
    code=card.getAttribute('data-product-code')||card.getAttribute('data-product-id')||'';
-   var codeNode=card.querySelector('[data-product-code],.product-code,.sku,.code');
-   if(!code&&codeNode)code=codeNode.getAttribute('data-product-code')||codeNode.textContent;
+   var addButton=card.querySelector('[data-mo-part-add]');
+   if(!code&&addButton)code=addButton.getAttribute('data-mo-part-add')||'';
+   var productRecord=null;
+   try{if(code&&typeof db!=='undefined')productRecord=(db.products||[]).find(function(p){return String(p.id)===String(code);});}catch(e){}
+   var codeNode=card.querySelector('[data-product-code],.product-code,.sku,.code,.wega-code');
+   if(codeNode)code=codeNode.getAttribute('data-product-code')||safeText(codeNode.textContent);
+   if(productRecord){code=productRecord.sku||productRecord.code||code;title=productRecord.name||productRecord.productName||productRecord.description||title;description=productRecord.description||'';}
    var p=card.querySelector('p,.description,[data-product-description]');
-   if(p)description=safeText(p.textContent);
+   if(!description&&p)description=safeText(p.textContent);
   }
   showViewer(img.currentSrc||img.src,title,code,description);
  }
@@ -102,7 +107,13 @@ feature = r"""
   function endPointer(e){pointers.delete(e.pointerId);if(pointers.size===1){var p=Array.from(pointers.values())[0];baseX=x;baseY=y;startX=p.x;startY=p.y;}if(!pointers.size)startDist=0;}
   stage.addEventListener('pointerup',endPointer);stage.addEventListener('pointercancel',endPointer);
  }
- document.addEventListener('click',function(e){var img=e.target.closest('.content img, .main img, [data-view="inventory"] img, [data-view="wega"] img');if(img)productImage(img);});
+ document.addEventListener('click',function(e){
+  if(e.target.closest('button,a,input,select,textarea,[data-mo-part-remove],[data-wega-app-add],[data-wega-app-edit],[data-wega-app-delete]'))return;
+  var card=e.target.closest('.wega-product-card,.mo-stock-result,.mo-part-row');
+  if(card){var cardImage=card.querySelector('.wega-product-photo img,.mo-product-thumb');if(cardImage){productImage(cardImage);return;}}
+  var img=e.target.closest('.content img, .main img, [data-view="inventory"] img, [data-view="wega"] img');
+  if(img)productImage(img);
+ });
  window.lubricenterProductViewer={open:showViewer};
 })();
 """
@@ -111,7 +122,8 @@ if "window.__lcPremiumSettingsViewer" not in js:
 app.write_text(js)
 
 extra = r"""
-/* 1.8.8.43 · Centro de configuración y visor de producto premium */
+/* 1.8.8.44 · Tarjetas de producto ampliables */
+.wega-product-photo img,.mo-product-thumb{cursor:zoom-in}
 .mh-settings-open{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;margin-left:8px;border:1px solid #37648a;border-radius:13px;background:linear-gradient(145deg,#153d60,#102b46);color:#a8dcff;font-size:22px;box-shadow:0 5px 14px #00152b70}
 .mh-settings-open:active{transform:rotate(24deg) scale(.96)}
 .mh-header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -158,17 +170,17 @@ html[data-lc-theme="light"] body{background:#f3f6fa!important;color:#172b43!impo
 @media(prefers-reduced-motion:reduce){.mh-settings-open{transition:none}}
 """
 css_text = css.read_text()
-if "1.8.8.43 · Centro de configuración" not in css_text:
+if "1.8.8.44 · Centro de configuración" not in css_text:
     css.write_text(css_text + "\n" + extra + "\n")
 
 sw = web / "sw.js"
 sw_text = sw.read_text()
 import re
-sw_text, count = re.subn(r"const CACHE = '[^']+';", "const CACHE = 'lubricenter-android-mecanico-v1-8-8-43-premium-settings-viewer';", sw_text, count=1)
+sw_text, count = re.subn(r"const CACHE = '[^']+';", "const CACHE = 'lubricenter-android-mecanico-v1-8-8-44-premium-settings-viewer';", sw_text, count=1)
 if count != 1:
-    raise SystemExit("No se pudo actualizar la caché de la beta 1.8.8.43")
+    raise SystemExit("No se pudo actualizar la caché de la beta 1.8.8.44")
 sw.write_text(sw_text)
-sw.write_text(sw.read_text() + "\n// Build marker: lubricenter-android-mecanico-v1-8-8-43-premium-settings-viewer\\n")
+sw.write_text(sw.read_text() + "\n// Build marker: lubricenter-android-mecanico-v1-8-8-44-premium-settings-viewer\\n")
 
 
 checks = ["data-lc-open-settings","window.__lcPremiumSettingsViewer","data-lc-zoom-in","dos dedos","premiumSettings.v1"]
