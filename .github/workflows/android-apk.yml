@@ -569,7 +569,7 @@ jobs:
           node --check "$WEB/app.js"; APP_CHECK=$?; echo "APP_JS_CHECK=$APP_CHECK"
           node --check "$WEB/sw.js"; SW_CHECK=$?; echo "SW_JS_CHECK=$SW_CHECK"
           grep -Fq "var onlyWorkshopViews=['home','mechanic','wega','inventory'];" "$WEB/app.js"; NAV_CHECK=$?; echo "NAV_CHECK=$NAV_CHECK"
-          grep -q 'mh-quick-grid' "$WEB/app.js"; GRID_CHECK=$?; echo "GRID_CHECK=$GRID_CHECK"
+          grep -q 'mh-control' "$WEB/app.js"; GRID_CHECK=$?; echo "GRID_CHECK=$GRID_CHECK"
           grep -q 'mo-order-clear' "$WEB/app.js"; CLEAR_CHECK=$?; echo "CLEAR_CHECK=$CLEAR_CHECK"
           grep -q 'lubricenter-android-mecanico-v1-8-8-41-productividad' "$WEB/sw.js"; CACHE_CHECK=$?; echo "CACHE_CHECK=$CACHE_CHECK"
           test "$APP_CHECK" -eq 0 -a "$SW_CHECK" -eq 0 -a "$NAV_CHECK" -eq 0 -a "$GRID_CHECK" -eq 0 -a "$CLEAR_CHECK" -eq 0 -a "$CACHE_CHECK" -eq 0
@@ -593,14 +593,18 @@ jobs:
           grep -q 'data-view="mechanic"' "$WEB/index.html"
           grep -q 'data-view="inventory"' "$WEB/index.html"
           ! grep -q 'data-view="vehicles"' "$WEB/index.html"
-          grep -q 'mh-quick-grid' "$WEB/app.js"
-          grep -q 'data-view="wega"' "$WEB/app.js"
+          grep -q 'mh-control' "$WEB/app.js"
+          grep -q "'wega'" "$WEB/app.js"
           grep -q "view='mechanic'" "$WEB/app.js"
           grep -Fq "applicationIdSuffix '.beta41'" "$PROJECT/app/build.gradle"
           grep -Fq 'android:label="Lubricenter Mecánico · Beta 1.8.8.41"' "$PROJECT/app/src/main/AndroidManifest.xml"
           test -f "$WEB/icons/ui/LUCIDE-LICENSE.txt"
           ! grep -Eqi 'Caja y movimientos|Compras|Administración|Margen|Costo unitario' "$WEB/index.html"
-          echo "Inicio, navegación de cuatro destinos y permisos Mecánico verificados."
+          grep -q "PANEL DE CONTROL" "$WEB/app.js"
+          grep -q "HERRAMIENTA DE TALLER" "$WEB/app.js"
+          grep -q "lubricenter-logo.svg" "$WEB/app.js"
+          grep -q "orientation:landscape" "$WEB/styles.css"
+          echo "Inicio aprobado, marca oficial, layout tablet horizontal y permisos Mecánico verificados."
       - name: Bundle licensed vehicle photos for first-install offline use
         shell: bash
         run: |
