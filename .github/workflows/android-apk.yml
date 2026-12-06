@@ -1,4 +1,4 @@
-name: Build Lubricenter Android APK # premium mechanic workbench 1.8.8.40
+name: Build Lubricenter Android APK # premium mechanic workbench 1.8.8.40 cache-key-fixed
 on:
   workflow_dispatch:
   push:
