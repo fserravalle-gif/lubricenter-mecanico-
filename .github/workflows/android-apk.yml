@@ -1,4 +1,4 @@
-name: Build Lubricenter Android APK # premium productivity and brand 1.8.8.41 nav-validation-fixed
+name: Build Lubricenter Android APK # approved 10-inch landscape tablet screen and official Lubricenter brand
 on:
   workflow_dispatch:
   push:
