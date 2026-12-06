@@ -81,18 +81,18 @@ jobs:
           project = Path(sys.argv[1])
           gradle_file = project / "app/build.gradle"
           gradle_text = gradle_file.read_text()
-          gradle_text, code_count = re.subn(r'(?m)^(\s*versionCode\s*(?:=\s*)?)18829\b', r'\g<1>18843', gradle_text, count=1)
-          gradle_text, name_count = re.subn(r'(?m)^(\s*versionName\s*(?:=\s*)?["\'])1\.8\.8\.29(["\'])', r'\g<1>1.8.8.43\g<2>', gradle_text, count=1)
+          gradle_text, code_count = re.subn(r'(?m)^(\s*versionCode\s*(?:=\s*)?)18829\b', r'\g<1>18844', gradle_text, count=1)
+          gradle_text, name_count = re.subn(r'(?m)^(\s*versionName\s*(?:=\s*)?["\'])1\.8\.8\.29(["\'])', r'\g<1>1.8.8.44\g<2>', gradle_text, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit(f"Versión inesperada: versionCode={code_count}, versionName={name_count}")
           if "applicationIdSuffix '.beta'" not in gradle_text:
               raise SystemExit("No se encontró el sufijo beta original para aislar la instalación")
-          gradle_text=gradle_text.replace("applicationIdSuffix '.beta'; versionNameSuffix '-beta'","applicationIdSuffix '.beta43'; versionNameSuffix '-beta43'",1)
+          gradle_text=gradle_text.replace("applicationIdSuffix '.beta'; versionNameSuffix '-beta'","applicationIdSuffix '.beta44'; versionNameSuffix '-beta44'",1)
           gradle_file.write_text(gradle_text)
 
           manifest_file=project/"app/src/main/AndroidManifest.xml"
           manifest_text=manifest_file.read_text()
-          manifest_text=manifest_text.replace('android:label="Lubricenter Mecánico"','android:label="Lubricenter Mecánico · Beta 1.8.8.43"',1)
+          manifest_text=manifest_text.replace('android:label="Lubricenter Mecánico"','android:label="Lubricenter Mecánico · Beta 1.8.8.44"',1)
           manifest_file.write_text(manifest_text)
 
           main = project / "app/src/main/java/com/lubricenter/mecanico/MainActivity.java"
@@ -142,7 +142,7 @@ jobs:
               raise SystemExit("El icon-192.png no coincide con la variante oficial verificada")
           html = html.replace(
               "Lubricenter · Mecánico 1.8.8.27 · Fotos curadas offline · 2010–2027",
-              "Lubricenter · Mecánico 1.8.8.43 · Fotos curadas offline · 2010–2027"
+              "Lubricenter · Mecánico 1.8.8.44 · Fotos curadas offline · 2010–2027"
           )
           html = html.replace(
               'data-view="mechanic"><span>▣</span> Órdenes de reparación',
@@ -287,7 +287,7 @@ jobs:
 
           css=project/"app/src/main/assets/www/styles.css"
           css.write_text(css.read_text()+r"""
-          /* Lubricenter Mecánico 1.8.8.43 · azul noche y acento eléctrico sutil */
+          /* Lubricenter Mecánico 1.8.8.44 · azul noche y acento eléctrico sutil */
           :root{--bg:#07111f;--panel:#0d1b2b;--panel2:#10243a;--line:#1e3b59;--muted:#91a9c2;--text:#edf7ff;--accent:#25a9ff;--accent2:#39d6cf}
           body{background:radial-gradient(ellipse at 10% 0%,rgba(20,112,190,.16),transparent 38%),radial-gradient(ellipse at 92% 90%,rgba(0,209,199,.08),transparent 34%),#07111f;color:var(--text)}
           .sidebar{background:linear-gradient(180deg,#0a1b2f,#071220);border-right:1px solid rgba(72,160,220,.2)}
@@ -328,14 +328,14 @@ jobs:
           icon_dir.mkdir(parents=True,exist_ok=True)
           for name in ("house","clipboard-list","package-search","car-front"):
               url=f"https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/{name}.svg"
-              req=Request(url,headers={"User-Agent":"Mozilla/5.0 (compatible; LubricenterAndroid/1.8.8.43)"})
+              req=Request(url,headers={"User-Agent":"Mozilla/5.0 (compatible; LubricenterAndroid/1.8.8.44)"})
               with urlopen(req,timeout=30) as response:
                   data=response.read()
               if b"<svg" not in data or b"viewBox=" not in data:
                   raise SystemExit("SVG Lucide inválido: "+name)
               (icon_dir/f"{name}.svg").write_bytes(data)
           license_url="https://raw.githubusercontent.com/lucide-icons/lucide/main/LICENSE"
-          req=Request(license_url,headers={"User-Agent":"Mozilla/5.0 (compatible; LubricenterAndroid/1.8.8.43)"})
+          req=Request(license_url,headers={"User-Agent":"Mozilla/5.0 (compatible; LubricenterAndroid/1.8.8.44)"})
           with urlopen(req,timeout=30) as response:
               (icon_dir/"LUCIDE-LICENSE.txt").write_bytes(response.read())
 
@@ -398,7 +398,7 @@ jobs:
           css=web/"styles.css"
           css.write_text(css.read_text()+r"""
 
-          /* Lubricenter Mecánico 1.8.8.43 · Figma aprobado · mobile-first */
+          /* Lubricenter Mecánico 1.8.8.44 · Figma aprobado · mobile-first */
           :root{--bg:#f4f6fa;--panel:#fff;--panel2:#fff;--line:#dce7f7;--muted:#718096;--text:#142b52;--accent:#1769ff;--accent2:#00d7f5;--amber:#f2a93b;--red:#e45b64}
           html,body{min-height:100%;background:#f4f6fa;color:#142b52}
           body{font-family:'DM Sans',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
@@ -586,7 +586,8 @@ jobs:
           node --check "$WEB/sw.js"
           grep -q 'data-lc-open-settings' "$WEB/app.js"
           grep -q 'data-lc-zoom-in' "$WEB/app.js"
-          grep -q 'lubricenter-android-mecanico-v1-8-8-43-premium-settings-viewer' "$WEB/sw.js"
+          grep -q '\\.wega-product-card,.mo-stock-result,.mo-part-row' "$WEB/app.js"
+          grep -q 'lubricenter-android-mecanico-v1-8-8-44-premium-settings-viewer' "$WEB/sw.js"
           echo "Configuración premium, preferencias persistentes y visor táctil verificados."
 
       - name: Validate Figma mechanic navigation and UI
@@ -612,8 +613,8 @@ jobs:
           grep -q 'mh-control' "$WEB/app.js"
           grep -q "'wega'" "$WEB/app.js"
           grep -q "view='mechanic'" "$WEB/app.js"
-          grep -Fq "applicationIdSuffix '.beta43'" "$PROJECT/app/build.gradle"
-          grep -Fq 'android:label="Lubricenter Mecánico · Beta 1.8.8.43"' "$PROJECT/app/src/main/AndroidManifest.xml"
+          grep -Fq "applicationIdSuffix '.beta44'" "$PROJECT/app/build.gradle"
+          grep -Fq 'android:label="Lubricenter Mecánico · Beta 1.8.8.44"' "$PROJECT/app/src/main/AndroidManifest.xml"
           test -f "$WEB/icons/ui/LUCIDE-LICENSE.txt"
           ! grep -Eqi 'Caja y movimientos|Compras|Administración|Margen|Costo unitario' "$WEB/index.html"
           grep -q "PANEL DE CONTROL" "$WEB/app.js"
@@ -622,7 +623,7 @@ jobs:
           grep -q 'data-lc-pref="text"' "$WEB/app.js"
           grep -q 'data-lc-zoom-reset' "$WEB/app.js"
           grep -q 'pointermove' "$WEB/app.js"
-          grep -q '1.8.8.43 · Centro de configuración' "$WEB/styles.css"
+          grep -q '1.8.8.44 · Centro de configuración' "$WEB/styles.css"
           grep -q "lubricenter-logo.svg" "$WEB/app.js"
           grep -q "orientation:landscape" "$WEB/styles.css"
           echo "Inicio aprobado, marca oficial, layout tablet horizontal y permisos Mecánico verificados."
@@ -667,7 +668,7 @@ jobs:
               rel=f"assets/vehicle-photos/{slug}{suffix}"
               target=web/rel
               target.parent.mkdir(parents=True,exist_ok=True)
-              req=Request(url,headers={"User-Agent":"Mozilla/5.0 (compatible; LubricenterAndroid/1.8.8.43; https://github.com/fserravalle-gif/lubricenter-mecanico-)","Accept":"image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8","Referer":"https://commons.wikimedia.org/"})
+              req=Request(url,headers={"User-Agent":"Mozilla/5.0 (compatible; LubricenterAndroid/1.8.8.44; https://github.com/fserravalle-gif/lubricenter-mecanico-)","Accept":"image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8","Referer":"https://commons.wikimedia.org/"})
               last_error=None
               for attempt in range(5):
                   try:
@@ -776,16 +777,16 @@ jobs:
           "$APKSIGNER" verify --verbose --print-certs "$APK"
           BADGING="$("$AAPT" dump badging "$APK")"
           printf '%s\n' "$BADGING"
-          grep -q "com.lubricenter.mecanico.beta43" <<< "$BADGING"
-          grep -q "versionCode='18843'" <<< "$BADGING"
-          grep -q "versionName='1.8.8.43-beta43'" <<< "$BADGING"
+          grep -q "com.lubricenter.mecanico.beta44" <<< "$BADGING"
+          grep -q "versionCode='18844'" <<< "$BADGING"
+          grep -q "versionName='1.8.8.44-beta44'" <<< "$BADGING"
           sha256sum "$APK"
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Lubricenter-Mecanico-Android-1.8.8.43-Herramienta-de-Taller
+          name: Lubricenter-Mecanico-Android-1.8.8.44-Herramienta-de-Taller
           path: ${{ steps.project.outputs.project_dir }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
 
-# Premium workbench filter handler corrected and verified for beta 1.8.8.43.
+# Premium workbench filter handler corrected and verified for beta 1.8.8.44.
