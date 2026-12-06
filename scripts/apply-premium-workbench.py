@@ -41,7 +41,7 @@ if 'Centro de trabajo premium' not in css_text:
     css.write_text(css_text + '\n' + Path(__file__).with_name('premium-workbench.css').read_text())
 
 sw_text = sw.read_text()
-sw_text, count = re.subn(r"const CACHE = '[^']+';", "const CACHE = 'lubricenter-android-mecanico-v1-8-8-39-premium-workbench';", sw_text, count=1)
+sw_text, count = re.subn(r"const CACHE = '[^']+';", "const CACHE = 'lubricenter-android-mecanico-v1-8-8-40-premium-workbench';", sw_text, count=1)
 if count != 1:
     raise SystemExit('No se pudo actualizar la caché de la app')
 sw.write_text(sw_text)
