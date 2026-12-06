@@ -40,3 +40,45 @@
 .mh-brand>div>b{font-size:16px;letter-spacing:.09em;font-weight:850;color:#f3f8ff}
 .mh-brand>div>small{font-size:9px;letter-spacing:.13em;font-weight:750;color:#80caff}
 @media(min-width:701px){.mh-brand img{height:56px;max-width:260px}}
+
+/* Tablet horizontal 10 pulgadas · referencia aprobada de Lubricenter */
+.mh-control,.mh-orders-panel{background:linear-gradient(145deg,#102a45,#0b1c30);border:1px solid #244a70;border-radius:22px;box-shadow:0 12px 30px #020b1760;color:#eef7ff}
+.mh-control{padding:22px 24px}
+.mh-control-top,.mh-orders-heading,.mh-actions{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.mh-eyebrow{color:#8bd3ff;font-size:11px;font-weight:850;letter-spacing:.16em}
+.mh-lock,.mh-load-test{min-height:42px;padding:0 17px;border:1px solid #3c6388;border-radius:12px;background:#102f4d;color:#dceeff;font-weight:750}
+.mh-control h1{margin:16px 0 8px;color:#f4f9ff;font-size:clamp(24px,3vw,36px);line-height:1.12;font-weight:850;letter-spacing:-.025em}
+.mh-control h1 span,.mh-orders-heading b span{color:#28c8f5}
+.mh-control>p,.mh-orders-subtitle{max-width:820px;margin:0;color:#a8bfd7;font-size:14px;line-height:1.55}
+.mh-actions{justify-content:flex-start;margin-top:20px;flex-wrap:wrap}
+.mh-new-order{min-height:46px;padding:0 22px;border:0;border-radius:13px;background:linear-gradient(100deg,#1672ff,#1aa8ed);color:white;font-size:13px;font-weight:850;box-shadow:0 7px 18px #006aff40}
+.mh-orders-panel{padding:22px 24px;flex:1}
+.mh-orders-heading b{font-size:11px;letter-spacing:.16em;color:#9acfff}
+.mh-orders-heading h2{margin:6px 0 0;font-size:22px;color:#f4f9ff}
+.mh-order-count{padding:7px 11px;border-radius:99px;background:#153b60;color:#a9dfff;font-size:10px;font-weight:850;letter-spacing:.08em}
+.mh-orders-subtitle{margin-top:9px;font-size:12px}
+.mh-empty{min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#dceeff}
+.mh-empty-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#143b60;color:#83d2ff;font-size:24px}
+.mh-empty b{font-size:15px}
+.mh-empty p{margin:0;color:#9db6d0;font-size:12px}
+.mh-order-list{display:grid;gap:8px;margin-top:14px}
+.mh-order-row{display:flex;justify-content:space-between;gap:16px;padding:12px 14px;border:1px solid #254766;border-radius:12px;background:#0c2238;color:#e6f4ff;font-size:12px}
+.mh-order-row span{color:#8fcaff}
+.mh-footer{text-align:right;color:#7896b5;font-size:10px;padding:0 4px}
+@media(min-width:701px) and (orientation:landscape){
+ .mechanic-home{width:100%;max-width:1180px;min-height:calc(100dvh - 70px);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.72fr);grid-template-rows:auto auto 1fr auto;gap:16px 20px;align-content:start}
+ .mh-header{grid-column:1/-1;height:62px}
+ .mh-brand img{height:54px;max-width:250px}
+ .mh-control{grid-column:1;grid-row:2;padding:24px 26px;min-height:300px}
+ .mh-orders-panel{grid-column:2;grid-row:2/4;min-height:360px}
+ .mh-footer{grid-column:1/-1;grid-row:4}
+ .mh-control h1{max-width:650px}
+ .mh-actions{margin-top:28px}
+ .mh-empty{min-height:230px}
+ body.mechanic-home-mode .content{max-width:none;padding:24px 30px 30px}
+ body.mechanic-home-mode .topbar{display:none}
+}
+@media(min-width:701px) and (orientation:portrait){
+ .mechanic-home{max-width:900px;gap:16px}
+ body.mechanic-home-mode .content{max-width:none;padding:22px 24px}
+}
