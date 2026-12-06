@@ -137,3 +137,9 @@ button:focus-visible,[role="button"]:focus-visible,input:focus-visible,select:fo
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
  .mh-empty-icon{animation:none!important}
 }
+
+.mh-feedback-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.mh-feedback-controls button{min-height:32px;padding:6px 10px;border:1px solid #315b7b;border-radius:9px;background:#0c2034;color:#d9efff;font-size:11px;line-height:1.2}
+.mh-feedback-controls button[aria-pressed="true"]{border-color:#248ac5;background:#103451}
+.mh-feedback-controls button:focus-visible{outline:2px solid #65d5ff;outline-offset:2px}
+@media(max-width:390px){.mh-feedback-controls button{font-size:10px;padding:5px 8px;min-height:30px}}
