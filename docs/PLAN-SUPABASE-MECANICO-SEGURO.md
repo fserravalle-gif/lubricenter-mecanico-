@@ -89,7 +89,22 @@ Secuencia requerida:
 - Logout invalida la sesión local y elimina datos privados del dispositivo compartido.
 - La app funciona sin conexión con la última caché autorizada y comunica claramente que los cambios aún no se sincronizaron.
 
-## 8. Próximo paso técnico seguro
+## 8. Revalidación de producción — 6 de diciembre de 2026
+
+Consulta directa al proyecto Supabase `granmbgyeajfhgydwqet` (PostgreSQL 17.11), sin cambios de esquema ni de datos:
+
+- Hay 7 tablas de negocio en `public`: `app_settings`, `appointment_requests`, `catalog_segments`, `kit_items`, `product_fitments`, `products` y `services`; las 7 tienen RLS habilitado.
+- `anon` y `authenticated` solo tienen SELECT en las tablas de catálogo/configuración y INSERT en `appointment_requests`. La política de INSERT exige `status = 'solicitado'`; no tienen SELECT, UPDATE ni DELETE sobre solicitudes.
+- `products` expone `price_ars` como precio de venta; no contiene columnas de costo o margen en el esquema actual.
+- `app_settings` tiene únicamente las claves `business_name` y `whatsapp_number`; la tabla sigue siendo de lectura pública.
+- No existen usuarios en `auth.users`, ni tablas de perfiles/roles en `public` o `private`; tampoco existe un esquema `private` creado para la aplicación.
+- No hay Edge Functions desplegadas.
+- Security Advisor y Health Advisor devolvieron cero lints. Performance Advisor mantiene seis índices marcados como no usados; no se eliminaron.
+
+Esta comprobación actualiza la inspección anterior: el proyecto activo sí tiene catálogo y servicios, pero todavía no tiene identidad, roles ni sincronización multiusuario. No se aplicó ninguna migración ni se habilitó Auth. La app debe seguir tratándose como local-first hasta completar el diseño y las pruebas de autorización.
+
+
+## 9. Próximo paso técnico seguro
 
 1. Revalidar el proyecto Supabase correcto (`Lubricenter`, no cambiar a `Lubricenter Gestión`) y su URL/ID.
 2. Consultar documentación y changelog actuales de Supabase antes de definir sintaxis final.
