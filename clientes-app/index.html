@@ -41,15 +41,38 @@
 @media(min-width:760px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.service-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:360px){.wrap{padding-left:9px;padding-right:9px}.grid,.service-grid{gap:5px}.product{padding:7px 5px;min-height:120px}.service{padding:8px 5px;min-height:110px}.product h3,.service h3{font-size:8px}}
 
+
+[hidden]{display:none!important}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:420px}
+.actions .btn{min-height:46px;font-size:13px}
+.contact-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px;max-width:760px}
+.contact-item{min-width:0;display:flex;align-items:center;gap:8px;padding:9px 8px;border:1px solid #243c52;border-radius:12px;background:#0e1d2b;color:var(--text);text-decoration:none}
+.contact-icon{width:30px;height:30px;flex:none;border-radius:9px;display:grid;place-items:center;background:#173b58;color:#9bd5ff;font-size:16px}
+.contact-item small{display:block;color:var(--muted);font-size:8px;line-height:1.2;margin-bottom:3px}
+.contact-item b{display:block;font-size:9px;line-height:1.25;overflow-wrap:anywhere}
+.screen-view{min-height:65vh;padding-top:16px}
+.screen-nav{display:flex;align-items:center;justify-content:space-between;margin:2px 0 18px}
+.back-btn{border:1px solid #2b4760;background:#13283b;color:#e5f3ff;border-radius:10px;min-height:40px;padding:0 13px;font-weight:700}
+.screen-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.screen-actions .btn{flex:1;min-height:44px}
+#services-view .service-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+#booking-view .booking{max-width:720px}
+@media(max-width:560px){.contact-strip{grid-template-columns:1fr}.contact-item{min-height:48px}.contact-item b{font-size:10px}.screen-view{padding-top:8px}}
+@media(max-width:380px){#services-view .service-grid{gap:5px}#services-view .service{min-height:108px}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap brand"><div class="logo"><img src="./icon.webp" alt="Lubricenter"></div><div><strong>LUBRICENTER</strong><small>AUTOPARTES Y SERVICIOS</small></div></div></header>
-<main class="wrap">
-<section class="hero"><div><div class="eyebrow">LUBRICENTER · TU TALLER, BAJO CONTROL</div><h1>Tu auto en las <em>mejores manos.</em></h1><p>Encontrá productos, consultá nuestros servicios y solicitá tu turno. Te confirmamos disponibilidad por WhatsApp.</p><div class="actions"><a class="btn primary" href="#productos">Explorar productos</a><a class="btn secondary" href="#turno">Solicitar turno</a></div></div><aside class="hero-card"><b>Atención personalizada</b><span>¿No encontrás el filtro o repuesto que buscás? Escribinos con los datos de tu vehículo y te ayudamos a encontrar la aplicación correcta.</span></aside></section>
+<main class="wrap"><div id="home-view">
+<section class="hero"><div><div class="eyebrow">LUBRICENTER · TU TALLER, BAJO CONTROL</div><h1>Tu auto en las <em>mejores manos.</em></h1><p>Encontrá productos, consultá nuestros servicios y solicitá tu turno. Te confirmamos disponibilidad por WhatsApp.</p><div class="actions"><button class="btn primary" type="button" data-screen="services">Servicios</button><button class="btn secondary" type="button" data-screen="booking">Solicitar turno</button></div>
+<div class="contact-strip" aria-label="Contacto Lubricenter">
+<a class="contact-item" href="mailto:lubricenterclorinda@gmail.com"><span class="contact-icon">✉</span><span><small>Correo electrónico</small><b>lubricenterclorinda@gmail.com</b></span></a>
+<a class="contact-item" href="https://wa.me/5493718665047" target="_blank" rel="noopener"><span class="contact-icon">◉</span><span><small>Mensajes únicamente por WhatsApp</small><b>+54 9 3718 66-5047</b></span></a>
+<div class="contact-item"><span class="contact-icon">⌖</span><span><small>Ubicación</small><b>Clorinda, Formosa</b></span></div>
+</div></div><aside class="hero-card"><b>Atención personalizada</b><span>¿No encontrás el filtro o repuesto que buscás? Escribinos con los datos de tu vehículo y te ayudamos a encontrar la aplicación correcta.</span></aside></section>
 <section class="section" id="productos"><div class="section-head"><div><div class="eyebrow">CATÁLOGO</div><h2>Productos</h2><p>Consultá códigos, marcas y aplicaciones disponibles.</p></div></div><div class="toolbar"><input id="search" class="search" type="search" placeholder="Buscar producto, marca o código…"></div><div class="chips" id="categories"><button class="chip active" data-category="all">Todos</button></div><div class="grid" id="products"><div class="loading">Cargando catálogo…</div></div></section>
-<section class="section" id="servicios"><div class="section-head"><div><div class="eyebrow">MANTENIMIENTO</div><h2>Servicios</h2><p>Elegí el trabajo que necesitás y pedí tu turno.</p></div></div><div class="service-grid" id="services"><div class="loading">Cargando servicios…</div></div></section>
-<section class="section" id="turno"><div class="section-head"><div><div class="eyebrow">RESERVAS</div><h2>Solicitá tu turno</h2><p>Completá tus datos. La solicitud queda pendiente de confirmación.</p></div></div><div class="booking"><form id="booking-form"><div class="form-grid">
+</div><section class="section screen-view" id="services-view" hidden><div class="screen-nav"><button class="back-btn" type="button" data-screen="home">← Inicio</button><span class="eyebrow">LUBRICENTER</span></div><div class="section-head"><div><div class="eyebrow">MANTENIMIENTO</div><h2>Servicios</h2><p>Elegí el trabajo que necesitás y pedí tu turno.</p></div></div><div class="service-grid" id="services"><div class="loading">Cargando servicios…</div></div><div class="screen-actions"><button class="btn primary" type="button" data-screen="booking">Solicitar turno</button><button class="btn secondary" type="button" data-screen="home">Volver al inicio</button></div></section>
+<section class="section screen-view" id="booking-view" hidden><div class="screen-nav"><button class="back-btn" type="button" data-screen="home">← Inicio</button><span class="eyebrow">LUBRICENTER</span></div><div class="section-head"><div><div class="eyebrow">RESERVAS</div><h2>Solicitá tu turno</h2><p>Completá tus datos. La solicitud queda pendiente de confirmación.</p></div></div><div class="booking"><form id="booking-form"><div class="form-grid">
 <div class="field"><label for="customer">Nombre y apellido *</label><input id="customer" name="customer_name" required minlength="2" maxlength="80" autocomplete="name"></div>
 <div class="field"><label for="phone">WhatsApp *</label><input id="phone" name="phone" required minlength="8" maxlength="25" autocomplete="tel" inputmode="tel"></div>
 <div class="field"><label for="vehicle">Vehículo</label><input id="vehicle" name="vehicle_text" maxlength="120" placeholder="Marca, modelo y año"></div>
@@ -61,6 +84,22 @@
 </main>
 <footer class="wrap foot"><span>© 2026 Lubricenter · Catálogo sujeto a disponibilidad real.</span><span><a id="wa" href="https://wa.me/5493718665047" target="_blank" rel="noopener">Contactar por WhatsApp</a> · <span id="connection">Conectando…</span></span></footer>
 <script>
+
+function showScreen(name){
+ const home=document.querySelector('#home-view');
+ const servicesView=document.querySelector('#services-view');
+ const bookingView=document.querySelector('#booking-view');
+ home.hidden=name!=='home';
+ servicesView.hidden=name!=='services';
+ bookingView.hidden=name!=='booking';
+ window.scrollTo({top:0,behavior:'auto'});
+}
+document.addEventListener('click',e=>{
+ const control=e.target.closest('[data-screen]');
+ if(!control)return;
+ showScreen(control.dataset.screen);
+});
+
 const SUPABASE_URL='https://granmbgyeajfhgydwqet.supabase.co';
 const SUPABASE_KEY='sb_publishable_Ta_kPuUmKXKE__rYQt8FcQ_onGc7wV6';
 const headers={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
@@ -74,7 +113,16 @@ function productGlyph(p){const t=(p.name+' '+(p.catalog_segments?.slug||'')).toL
 function productImage(p){if(!p.image_path)return '';const path=String(p.image_path);if(/^https?:\/\//i.test(path))return path;return SUPABASE_URL+'/storage/v1/object/public/product-images/'+path.split('/').map(encodeURIComponent).join('/');}
 function renderProducts(){const q=$('#search').value.trim().toLowerCase();const rows=products.filter(p=>(category==='all'||p.catalog_segments?.slug===category)&&[p.name,p.brand,p.sku,p.description,p.presentation,p.catalog_segments?.name].join(' ').toLowerCase().includes(q));const shown=rows.slice(0,visibleProductCount);$('#products').innerHTML=rows.length?shown.map(p=>{const fits=(p.product_fitments||[]).map(f=>[f.make,f.model,f.engine,f.year_from&&f.year_to?f.year_from===f.year_to?f.year_from:f.year_from+'–'+f.year_to:''].filter(Boolean).join(' ')).join(' · ');const src=productImage(p);const thumb=src?'<img loading="lazy" src="'+esc(src)+'" alt="'+esc(p.name)+'" onerror="this.remove()">':'<div class="symbol" aria-hidden="true">'+productGlyph(p)+'</div>';return '<article class="product"><div class="product-thumb">'+thumb+'</div><div class="product-info"><div class="product-top"><span class="tag">'+esc(p.brand||label(p.catalog_segments?.slug))+'</span></div><h3>'+esc(p.name)+'</h3><div class="sku">'+(p.sku?'Código '+esc(p.sku):'Consultar código')+'</div>'+(fits?'<div class="fit">Aplicación: '+esc(fits)+'</div>':'')+'</div><div class="price">'+(p.price_ars?'$ '+Number(p.price_ars).toLocaleString('es-AR'):'Consultar precio')+'</div></article>'}).join(''):'<div class="empty">No encontramos productos con esa búsqueda.</div>';const more=rows.length>shown.length?'<div class="catalog-more"><button class="btn secondary" id="show-more" type="button">Ver más productos ('+shown.length+' de '+rows.length+')</button></div>':rows.length>12?'<div class="catalog-more"><button class="btn secondary" id="show-less" type="button">Mostrar menos</button></div>':'';$('#products').insertAdjacentHTML('beforeend',more);}
 function renderCategories(){const cats=[...new Map(products.map(p=>[p.catalog_segments?.slug,{slug:p.catalog_segments?.slug,name:p.catalog_segments?.name||label(p.catalog_segments?.slug)}]).filter(x=>x[0])).values()];$('#categories').innerHTML='<button class="chip active" data-category="all">Todos</button>'+cats.map(c=>'<button class="chip" data-category="'+esc(c.slug)+'">'+esc(c.name)+'</button>').join('');}
-function renderServices(){const el=$('#services');el.innerHTML=services.length?services.map(s=>'<article class="service"><div class="symbol">🛠</div><h3>'+esc(s.name)+'</h3><p>'+esc(s.description||'Consultá detalles y disponibilidad.')+'</p><span class="duration">'+(s.duration_minutes?esc(s.duration_minutes)+' min aprox.':'Duración a confirmar')+'</span></article>').join(''):'<div class="empty">Servicios no disponibles por el momento.</div>';$('#service').innerHTML='<option value="">A definir</option>'+services.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');}
+function renderServices(){const el=$('#services');el.innerHTML=services.length?services.map(s=>'<article class="service" role="button" tabindex="0" data-service-id="'+esc(s.id)+'"><div class="symbol">🛠</div><h3>'+esc(s.name)+'</h3><p>'+esc(s.description||'Consultá detalles y disponibilidad.')+'</p><span class="duration">'+(s.duration_minutes?esc(s.duration_minutes)+' min aprox.':'Duración a confirmar')+'</span></article>').join(''):'<div class="empty">Servicios no disponibles por el momento.</div>';$('#service').innerHTML='<option value="">A definir</option>'+services.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');}
+
+$('#services').addEventListener('click',e=>{
+ const card=e.target.closest('[data-service-id]');if(!card)return;
+ const select=$('#service');select.value=card.dataset.serviceId;showScreen('booking');
+});
+$('#services').addEventListener('keydown',e=>{
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-service-id]')){e.preventDefault();e.target.click();}
+});
+
 async function load(){try{const [p,s]=await Promise.all([api('products?select=id,sku,brand,name,description,presentation,specs,image_path,price_ars,catalog_segments(slug,name),product_fitments(make,model,engine,year_from,year_to)&is_active=eq.true&order=sort_order.asc'),api('services?select=id,slug,name,description,duration_minutes,price_from_ars&is_active=eq.true&order=sort_order.asc')]);products=p||[];services=s||[];renderCategories();renderProducts();renderServices();$('#connection').textContent='Catálogo actualizado';}catch(e){$('#products').innerHTML='<div class="empty">No pudimos conectar el catálogo. Probá nuevamente o escribinos por WhatsApp.</div>';$('#services').innerHTML='<div class="empty">No se pudieron cargar los servicios.</div>';$('#connection').textContent='Sin conexión al catálogo';console.error(e);}}
 $('#search').addEventListener('input',()=>{visibleProductCount=12;renderProducts();});
 $('#products').addEventListener('click',e=>{if(e.target.id==='show-more'){visibleProductCount+=12;renderProducts();}if(e.target.id==='show-less'){visibleProductCount=12;renderProducts();$('#productos').scrollIntoView({behavior:'smooth',block:'start'});}});
