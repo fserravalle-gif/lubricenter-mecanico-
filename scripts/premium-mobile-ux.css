@@ -32,3 +32,11 @@
 }
 @media(max-width:360px){.mh-quick-grid{gap:7px}.mh-quick-card{padding:8px}.mh-quick-icon{width:29px;height:29px;flex-basis:29px}}
 @media(prefers-reduced-motion:reduce){.mh-quick-card{transition:none}}
+
+/* Identidad oficial: conservar el logotipo vectorial de Lubricenter */
+.mh-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.mh-brand img{display:block;width:auto;max-width:min(220px,48vw);height:48px;object-fit:contain;object-position:left center}
+.mh-brand>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mh-brand>div>b{font-size:16px;letter-spacing:.09em;font-weight:850;color:#f3f8ff}
+.mh-brand>div>small{font-size:9px;letter-spacing:.13em;font-weight:750;color:#80caff}
+@media(min-width:701px){.mh-brand img{height:56px;max-width:260px}}
