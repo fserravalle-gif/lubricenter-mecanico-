@@ -68,8 +68,8 @@ sw_text=sw.read_text()
 sw_text,count=re.subn(r"const CACHE = '[^']+';","const CACHE = 'lubricenter-android-mecanico-v1-8-8-41-productividad';",sw_text,count=1)
 if count!=1: raise SystemExit("No se pudo renovar la caché móvil")
 sw.write_text(sw_text)
-checks=["var onlyWorkshopViews=['home','mechanic','wega','inventory'];",'data-view="wega"',"mh-quick-grid","mo-order-clear","view='home';render();updateConnectionStatus();"]
+checks=["var onlyWorkshopViews=['home','mechanic','wega','inventory'];","workshopTabs=[","PANEL DE CONTROL","mo-order-clear","view='home';render();updateConnectionStatus();","lubricenter-logo.svg"]
 for item in checks:
     if item not in js: raise SystemExit("Falta una mejora UX: "+item)
 if "Lubricenter Mecánico · tres mejoras UX móvil" not in (css_text+extra_css): raise SystemExit("No se aplicaron los estilos premium móviles")
-print("Tres mejoras integradas: navegación inferior segura, inicio compacto 2x2 y búsqueda con borrado.")
+print("Mejoras integradas: navegación por rol, pantalla aprobada Lubricenter, logo vectorial oficial y búsqueda con borrado.")
