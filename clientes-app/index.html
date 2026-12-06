@@ -163,20 +163,35 @@ function saveCatalogCache(p,s){try{localStorage.setItem(CATALOG_CACHE_KEY,JSON.s
 function renderCatalogData(){renderCategories();renderProducts();renderServices();}
 async function load(){
  const cached=readCatalogCache();
+ if(cached){
+  products=cached.products;services=cached.services;renderCatalogData();
+  if(!navigator.onLine){
+   $('#connection').textContent='Catálogo guardado sin conexión';
+   if(offlineNotice){offlineNotice.hidden=false;offlineNotice.textContent='Sin conexión. Estás viendo el último catálogo guardado en este dispositivo.';}
+  }else{
+   $('#connection').textContent='Actualizando catálogo…';
+  }
+ }
  try{
   const [p,s]=await Promise.all([
    api('products?select=id,sku,brand,name,description,presentation,specs,image_path,price_ars,catalog_segments(slug,name),product_fitments(make,model,engine,year_from,year_to)&is_active=eq.true&order=sort_order.asc'),
    api('services?select=id,slug,name,description,duration_minutes,price_from_ars&is_active=eq.true&order=sort_order.asc')
   ]);
   products=p||[];services=s||[];saveCatalogCache(products,services);renderCatalogData();
-  $('#connection').textContent='Catálogo actualizado';return;
+  $('#connection').textContent='Catálogo actualizado';
+  if(offlineNotice&&navigator.onLine)offlineNotice.hidden=true;
  }catch(e){
   console.error('No se pudo actualizar el catálogo',e);
   if(cached){
    products=cached.products;services=cached.services;renderCatalogData();
    const stamp=cached.savedAt?new Date(cached.savedAt).toLocaleString('es-AR'):'';
-   $('#connection').textContent='Catálogo guardado'+(stamp?' · '+stamp:'');
-   if(offlineNotice){offlineNotice.hidden=false;offlineNotice.textContent='Sin conexión. Estás viendo el último catálogo guardado en este dispositivo.';}
+   if(!navigator.onLine){
+    $('#connection').textContent='Catálogo guardado'+(stamp?' · '+stamp:'');
+    if(offlineNotice){offlineNotice.hidden=false;offlineNotice.textContent='Sin conexión. Estás viendo el último catálogo guardado en este dispositivo.';}
+   }else{
+    $('#connection').textContent='No se pudo actualizar · mostrando catálogo guardado';
+    if(offlineNotice){offlineNotice.hidden=false;offlineNotice.textContent='No pudimos actualizar el catálogo. Mostramos la última versión guardada.';}
+   }
   }else{
    $('#products').innerHTML='<div class="empty">No pudimos conectar el catálogo y todavía no hay datos guardados. Revisá tu conexión o escribinos por WhatsApp.</div>';
    $('#services').innerHTML='<div class="empty">No se pudieron cargar los servicios.</div>';
