@@ -47,9 +47,9 @@ home=r''function mechanicHomeView(){
   <footer class="mh-footer">Powered by Netlify <span>·</span> Herramienta de taller</footer>
  </section>`);
  const lock=document.querySelector('[data-lock-app]');
- if(lock)lock.addEventListener('click',function(){if(typeof showAuth==='function')showAuth();});
+ if(lock)lock.addEventListener('click',function(){var existing=document.querySelector('#lock-mobile')||document.querySelector('#logout');if(existing)existing.click();});
  const load=document.querySelector('[data-load-test-base]');
- if(load)load.addEventListener('click',function(){if(typeof loadDemoData==='function')loadDemoData();else if(typeof loadTestData==='function')loadTestData();else{load.disabled=true;load.textContent='Base de prueba no disponible';}});
+ if(load)load.addEventListener('click',function(){if(typeof toast==='function')toast('La base de prueba se carga desde el perfil administrador.');});
  const list=document.querySelector('[data-home-order-list]');
  if(list)list.innerHTML=orders.slice(0,5).map(o=>'<article class="mh-order-row"><b>'+String(o.vehicle||o.vehicleName||'Vehículo').replace(/[<>]/g,'')+'</b><span>'+String(o.status||'En curso').replace(/[<>]/g,'')+'</span></article>').join('');
 }'''
