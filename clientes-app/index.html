@@ -124,6 +124,8 @@ function showScreen(name){
  home.hidden=name!=='home';
  servicesView.hidden=name!=='services';
  bookingView.hidden=name!=='booking';
+ document.querySelectorAll('.bottom-nav [data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===name));
+ document.body.classList.toggle('screen-open',name!=='home');
  window.scrollTo({top:0,behavior:'auto'});
 }
 document.addEventListener('click',e=>{
@@ -143,7 +145,7 @@ async function api(path,options={}){const r=await fetch(SUPABASE_URL+'/rest/v1/'
 let visibleProductCount=12;
 function productGlyph(p){const t=(p.name+' '+(p.catalog_segments?.slug||'')).toLowerCase();if(/aceite|lubricante|atf|dirección|refrigerante/.test(t))return '🛢️';if(/aire|habitáculo|cabina/.test(t))return '▤';if(/combustible|filtro/.test(t))return '⚙️';if(/kit/.test(t))return '🧰';return '🔧';}
 function productImage(p){if(!p.image_path)return '';const path=String(p.image_path);if(/^https?:\/\//i.test(path))return path;return SUPABASE_URL+'/storage/v1/object/public/product-images/'+path.split('/').map(encodeURIComponent).join('/');}
-function renderProducts(){const q=$('#search').value.trim().toLowerCase();const rows=products.filter(p=>(category==='all'||p.catalog_segments?.slug===category)&&[p.name,p.brand,p.sku,p.description,p.presentation,p.catalog_segments?.name].join(' ').toLowerCase().includes(q));const shown=rows.slice(0,visibleProductCount);$('#products').innerHTML=rows.length?shown.map(p=>{const fits=(p.product_fitments||[]).map(f=>[f.make,f.model,f.engine,f.year_from&&f.year_to?f.year_from===f.year_to?f.year_from:f.year_from+'–'+f.year_to:''].filter(Boolean).join(' ')).join(' · ');const src=productImage(p);const thumb=src?'<img loading="lazy" src="'+esc(src)+'" alt="'+esc(p.name)+'" onerror="this.remove()">':'<div class="symbol" aria-hidden="true">'+productGlyph(p)+'</div>';return '<article class="product"><div class="product-thumb">'+thumb+'</div><div class="product-info"><div class="product-top"><span class="tag">'+esc(p.brand||label(p.catalog_segments?.slug))+'</span></div><h3>'+esc(p.name)+'</h3><div class="sku">'+(p.sku?'Código '+esc(p.sku):'Consultar código')+'</div>'+(fits?'<div class="fit">Aplicación: '+esc(fits)+'</div>':'')+'</div><div class="price">'+(p.price_ars?'$ '+Number(p.price_ars).toLocaleString('es-AR'):'Consultar precio')+'</div></article>'}).join(''):'<div class="empty">No encontramos productos con esa búsqueda.</div>';const more=rows.length>shown.length?'<div class="catalog-more"><button class="btn secondary" id="show-more" type="button">Ver más productos ('+shown.length+' de '+rows.length+')</button></div>':rows.length>12?'<div class="catalog-more"><button class="btn secondary" id="show-less" type="button">Mostrar menos</button></div>':'';$('#products').insertAdjacentHTML('beforeend',more);}
+function renderProducts(){const q=$('#search').value.trim().toLowerCase();const rows=products.filter(p=>(category==='all'||p.catalog_segments?.slug===category)&&[p.name,p.brand,p.sku,p.description,p.presentation,p.catalog_segments?.name].join(' ').toLowerCase().includes(q));const shown=rows.slice(0,visibleProductCount);$('#products').innerHTML=rows.length?shown.map(p=>{const fits=(p.product_fitments||[]).map(f=>[f.make,f.model,f.engine,f.year_from&&f.year_to?f.year_from===f.year_to?f.year_from:f.year_from+'–'+f.year_to:''].filter(Boolean).join(' ')).join(' · ');const src=productImage(p);const thumb=src?'<img loading="lazy" src="'+esc(src)+'" alt="'+esc(p.name)+'" onerror="this.remove()">':'<div class="symbol" aria-hidden="true">'+productGlyph(p)+'</div>';return '<article class="product" role="button" tabindex="0" aria-label="Ver detalles de '+esc(p.name)+'" data-product-id="'+esc(p.id)+'"><div class="product-thumb">'+thumb+'</div><div class="product-info"><div class="product-top"><span class="tag">'+esc(p.brand||label(p.catalog_segments?.slug))+'</span></div><h3>'+esc(p.name)+'</h3><div class="sku">'+(p.sku?'Código '+esc(p.sku):'Consultar código')+'</div>'+(fits?'<div class="fit">Aplicación: '+esc(fits)+'</div>':'')+'</div><div class="price">'+(p.price_ars?'$ '+Number(p.price_ars).toLocaleString('es-AR'):'Consultar precio')+'</div></article>'}).join(''):'<div class="empty">No encontramos productos con esa búsqueda.</div>';const more=rows.length>shown.length?'<div class="catalog-more"><button class="btn secondary" id="show-more" type="button">Ver más productos ('+shown.length+' de '+rows.length+')</button></div>':rows.length>12?'<div class="catalog-more"><button class="btn secondary" id="show-less" type="button">Mostrar menos</button></div>':'';$('#products').insertAdjacentHTML('beforeend',more);}
 function renderCategories(){const cats=[...new Map(products.map(p=>[p.catalog_segments?.slug,{slug:p.catalog_segments?.slug,name:p.catalog_segments?.name||label(p.catalog_segments?.slug)}]).filter(x=>x[0])).values()];$('#categories').innerHTML='<button class="chip active" data-category="all">Todos</button>'+cats.map(c=>'<button class="chip" data-category="'+esc(c.slug)+'">'+esc(c.name)+'</button>').join('');}
 function renderServices(){const el=$('#services');el.innerHTML=services.length?services.map(s=>'<article class="service" role="button" tabindex="0" data-service-id="'+esc(s.id)+'"><div class="symbol">🛠</div><h3>'+esc(s.name)+'</h3><p>'+esc(s.description||'Consultá detalles y disponibilidad.')+'</p><span class="duration">'+(s.duration_minutes?esc(s.duration_minutes)+' min aprox.':'Duración a confirmar')+'</span></article>').join(''):'<div class="empty">Servicios no disponibles por el momento.</div>';$('#service').innerHTML='<option value="">A definir</option>'+services.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');}
 
@@ -216,7 +218,94 @@ $('#booking-form').addEventListener('submit',async e=>{
   btn.textContent=originalLabel;
  }
 });
+
+function openProduct(id){
+ const p=products.find(x=>String(x.id)===String(id));if(!p)return;
+ const fits=(p.product_fitments||[]).map(f=>[f.make,f.model,f.engine,f.year_from&&f.year_to?(f.year_from===f.year_to?f.year_from:f.year_from+'–'+f.year_to):''].filter(Boolean).join(' ')).filter(Boolean);
+ const src=productImage(p);
+ const specs=p.specs&&typeof p.specs==='object'?Object.entries(p.specs).map(([k,v])=>'<li><b>'+esc(k)+':</b> '+esc(Array.isArray(v)?v.join(', '):v)+'</li>').join(''):p.specs?'<li>'+esc(p.specs)+'</li>':'';
+ const description=p.description?'<p class="detail-description">'+esc(p.description)+'</p>':'';
+ const presentation=p.presentation?'<p class="detail-meta">'+esc(p.presentation)+'</p>':'';
+ const fitHtml=fits.length?'<div class="detail-block"><span class="detail-label">APLICACIONES COMPATIBLES</span><ul>'+fits.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'<div class="detail-block"><span class="detail-label">APLICACIONES</span><p>Consultanos para verificar la compatibilidad con tu vehículo.</p></div>';
+ $('#product-detail-content').innerHTML='<div class="detail-visual">'+(src?'<img src="'+esc(src)+'" alt="'+esc(p.name)+'" onerror="this.style.display=\'none\'">':'<span>'+productGlyph(p)+'</span>')+'</div><div class="detail-copy"><span class="tag">'+esc(p.brand||'Lubricenter')+'</span><h2>'+esc(p.name)+'</h2><p class="detail-sku">'+(p.sku?'Código '+esc(p.sku):'Código a confirmar')+'</p>'+description+presentation+fitHtml+(specs?'<div class="detail-block"><span class="detail-label">DETALLES TÉCNICOS</span><ul>'+specs+'</ul></div>':'')+'<div class="detail-price">'+(p.price_ars?'$ '+Number(p.price_ars).toLocaleString('es-AR'):'Consultar precio y disponibilidad')+'</div><a class="btn primary detail-cta" href="https://wa.me/5493718665047?text='+encodeURIComponent('Hola Lubricenter, quisiera consultar por: '+p.name+(p.sku?' (código '+p.sku+')':''))+'" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a></div>';
+ const dialog=$('#product-dialog');if(!dialog.open)dialog.showModal();
+}
+$('#products').addEventListener('click',e=>{const card=e.target.closest('[data-product-id]');if(card)openProduct(card.dataset.productId);});
+$('#products').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-product-id]')){e.preventDefault();openProduct(e.target.dataset.productId);}});
+$('#product-dialog-close').addEventListener('click',()=>$('#product-dialog').close());
+$('#product-dialog').addEventListener('click',e=>{if(e.target===$('#product-dialog'))$('#product-dialog').close();});
+document.querySelectorAll('.bottom-nav [data-nav]').forEach(b=>b.addEventListener('click',()=>{
+ const target=b.dataset.nav;
+ if(target==='home'){showScreen('home');return;}
+ if(target==='products'){showScreen('home');requestAnimationFrame(()=>$('#productos').scrollIntoView({behavior:'smooth',block:'start'}));return;}
+ showScreen(target);
+}));
+const offlineNotice=$('#offline-notice');
+function updateConnection(){
+ const online=navigator.onLine;
+ offlineNotice.hidden=online;
+ $('#connection').textContent=online?'Catálogo actualizado':'Sin conexión · contenido guardado disponible';
+ document.body.classList.toggle('is-offline',!online);
+}
+window.addEventListener('online',updateConnection);
+window.addEventListener('offline',updateConnection);
+updateConnection();
+
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 load();
 </script>
+
+<style>
+/* Premium UX v12: fichas, navegación fija, estados y microinteracciones */
+:root{--nav-height:68px}
+body{padding-bottom:calc(var(--nav-height) + env(safe-area-inset-bottom,0px));scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+.btn,.chip,.back-btn,.product,.service,.contact-item,.social-link{transition:transform .18s ease,border-color .18s ease,background-color .18s ease,box-shadow .18s ease}
+.btn:active,.chip:active,.back-btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.58;cursor:wait;filter:saturate(.65)}
+.product{cursor:pointer;position:relative;outline:none}
+.product:hover,.product:focus-visible{border-color:#318bd0;box-shadow:0 8px 24px #168cff20;transform:translateY(-2px)}
+.product:focus-visible,.service:focus-visible,.bottom-nav button:focus-visible{outline:2px solid #65c4ff;outline-offset:3px}
+.service{cursor:pointer}
+.service:hover,.service:focus-visible{border-color:#318bd0;transform:translateY(-2px)}
+.loading{position:relative;overflow:hidden;background:linear-gradient(110deg,#101d2b 8%,#1a3044 18%,#101d2b 33%);background-size:220% 100%;animation:premium-shimmer 1.5s linear infinite}
+@keyframes premium-shimmer{to{background-position-x:-220%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+#offline-notice{position:sticky;top:0;z-index:40;margin:8px auto 0;padding:9px 13px;max-width:1080px;border:1px solid #a97832;background:#382b18;color:#ffe0a5;border-radius:11px;font-size:11px;text-align:center}
+#offline-notice[hidden]{display:none}
+.bottom-nav{position:fixed;z-index:60;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:7px 10px calc(7px + env(safe-area-inset-bottom,0px));background:rgba(6,16,28,.94);border-top:1px solid #29435b;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 -8px 28px #0005}
+.bottom-nav button{border:0;background:transparent;color:#8fa6bb;min-height:51px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:700 9px system-ui;cursor:pointer}
+.bottom-nav button .nav-icon{font-size:18px;line-height:1}
+.bottom-nav button.active{background:#123554;color:#9bd7ff;box-shadow:inset 0 0 0 1px #2b6b9b}
+.bottom-nav button:active{transform:scale(.96)}
+#product-dialog{width:min(560px,calc(100% - 24px));max-height:min(84dvh,760px);padding:0;border:1px solid #31516d;border-radius:22px;background:#0b1927;color:var(--text);box-shadow:0 24px 90px #000b;overflow:auto}
+#product-dialog::backdrop{background:#020812c9;backdrop-filter:blur(5px)}
+.detail-close{position:sticky;top:10px;float:right;z-index:2;margin:10px 10px -44px 0;width:36px;height:36px;border:1px solid #54718a;border-radius:50%;background:#0b1927eF;color:white;font-size:20px;cursor:pointer}
+.detail-visual{height:190px;background:radial-gradient(ellipse at center,#1a4668,#0c1b2b 72%);display:grid;place-items:center;overflow:hidden}
+.detail-visual img{width:100%;height:100%;object-fit:contain;padding:20px}
+.detail-visual span{font-size:68px;filter:drop-shadow(0 8px 15px #0007)}
+.detail-copy{padding:20px}
+.detail-copy h2{font-size:20px;line-height:1.2;margin:10px 0 6px;letter-spacing:-.35px}
+.detail-sku{font:700 11px ui-monospace,monospace;color:#a8d8fa;margin:0 0 12px}
+.detail-description,.detail-meta,.detail-block p{color:#a9bbcc;font-size:12px;line-height:1.55}
+.detail-meta{margin-top:-5px}
+.detail-block{border-top:1px solid #ffffff17;padding-top:12px;margin-top:13px}
+.detail-label{font-size:9px;font-weight:800;letter-spacing:1.5px;color:#80c9ff}
+.detail-block ul{margin:8px 0 0;padding-left:18px;color:#d3e1ee;font-size:12px;line-height:1.65}
+.detail-price{font-size:15px;font-weight:800;color:#8ed0ff;margin:18px 0 12px}
+.detail-cta{width:100%;min-height:48px}
+.screen-view{animation:screen-enter .24s ease both}
+@keyframes screen-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:760px){.bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(520px,calc(100% - 40px));bottom:14px;border:1px solid #29435b;border-radius:18px;padding:7px 10px;box-shadow:0 12px 42px #0008}.bottom-nav button{min-height:48px}body{padding-bottom:30px}}
+@media(max-width:560px){.bottom-nav{padding-left:8px;padding-right:8px}.bottom-nav button{font-size:9px}.detail-visual{height:165px}.detail-copy{padding:17px}}
+</style>
+<div id="offline-notice" role="status" aria-live="polite" hidden>Estás sin conexión. Mostramos el contenido guardado y volveremos a actualizarlo cuando recuperes internet.</div>
+<nav class="bottom-nav" aria-label="Navegación principal">
+<button type="button" data-nav="home" class="active"><span class="nav-icon">⌂</span>Inicio</button>
+<button type="button" data-nav="products"><span class="nav-icon">▦</span>Productos</button>
+<button type="button" data-nav="services"><span class="nav-icon">⚙</span>Servicios</button>
+<button type="button" data-nav="booking"><span class="nav-icon">▣</span>Turnos</button>
+</nav>
+<dialog id="product-dialog" aria-label="Detalle del producto"><button type="button" class="detail-close" id="product-dialog-close" aria-label="Cerrar">×</button><div id="product-detail-content"></div></dialog>
+
 </body></html>
