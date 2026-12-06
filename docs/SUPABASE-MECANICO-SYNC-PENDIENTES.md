@@ -1,14 +1,17 @@
 # Supabase — continuidad de sincronización para Lubricenter Mecánico
 
-**Estado al 2026-12-04:** inspección de solo lectura. No se aplicó SQL, no se crearon usuarios y no se modificó ninguno de los proyectos.
+**Estado actualizado al 2026-12-06:** revisión de solo lectura del proyecto seleccionado. No se aplicó SQL, no se crearon usuarios y no se modificó el esquema en esta etapa.
 
-## Estado real de proyectos
+## Estado real del proyecto seleccionado
 
-Se inspeccionaron los dos proyectos disponibles:
-- **Lubricenter:** sin tablas de negocio en `public` y sin usuarios en `auth.users`.
-- **Lubricenter Gestión:** también sin tablas de negocio en `public` y sin usuarios en `auth.users`.
+- **Lubricenter** (`granmbgyeajfhgydwqet`): activo y saludable, PostgreSQL 17.11.
+- Tiene 7 tablas públicas de catálogo/configuración/solicitudes, todas con RLS habilitado; 19 productos, 3 segmentos, 15 compatibilidades, 8 relaciones de kits y 5 servicios.
+- No tiene usuarios en `auth.users`, perfiles/roles propios ni Edge Functions.
+- La tabla pública `products` expone el precio de venta `price_ars`; `services` expone `price_from_ars`. No se encontraron columnas de costo o margen en esas tablas.
+- Las solicitudes de turnos aceptan INSERT público restringido al estado inicial, pero no permiten lectura, actualización ni borrado por `anon`/ `authenticated`.
+- Security Advisor y Health Advisor no reportan lints; seis índices señalados como no usados se mantienen intactos.
 
-La base elegida previamente para continuar es **Lubricenter**. No se cambió a Lubricenter Gestión.
+El proyecto elegido sigue siendo **Lubricenter**. No se cambió a **Lubricenter Gestión**. La descripción anterior de “sin tablas de negocio” queda reemplazada por esta verificación actual.
 
 ## Artefactos previos recuperados
 
