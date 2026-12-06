@@ -573,7 +573,7 @@ jobs:
           grep -Fq "var onlyWorkshopViews=['home','mechanic','wega','inventory'];" "$WEB/app.js"; NAV_CHECK=$?; echo "NAV_CHECK=$NAV_CHECK"
           grep -q 'mh-control' "$WEB/app.js"; GRID_CHECK=$?; echo "GRID_CHECK=$GRID_CHECK"
           grep -q 'mo-order-clear' "$WEB/app.js"; CLEAR_CHECK=$?; echo "CLEAR_CHECK=$CLEAR_CHECK"
-          grep -q 'lubricenter-android-mecanico-v1-8-8-42-productividad' "$WEB/sw.js"; CACHE_CHECK=$?; echo "CACHE_CHECK=$CACHE_CHECK"
+          grep -q 'lubricenter-android-mecanico-v1-8-8-42-calidad' "$WEB/sw.js"; CACHE_CHECK=$?; echo "CACHE_CHECK=$CACHE_CHECK"
           test "$APP_CHECK" -eq 0 -a "$SW_CHECK" -eq 0 -a "$NAV_CHECK" -eq 0 -a "$GRID_CHECK" -eq 0 -a "$CLEAR_CHECK" -eq 0 -a "$CACHE_CHECK" -eq 0
       - name: Validate Figma mechanic navigation and UI
         shell: bash
