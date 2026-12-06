@@ -46,7 +46,7 @@ home=r'''function mechanicHomeView(){
   <p class="mh-home-note">Información local protegida · Sin acceso a costos ni administración</p>
  </section>`);
 }'''
-js,count=re.subn(r'function mechanicHomeView\()\{.*?\n\}\n\nfunction mechanicOrdersView\(',home+'\n\nfunction mechanicOrdersView(',js,count=1,flags=re.S)
+js,count=re.subn(r'function mechanicHomeView\(\)\{.*?\n\}\n\nfunction mechanicOrdersView\(',home+'\n\nfunction mechanicOrdersView(',js,count=1,flags=re.S)
 if count!=1: raise SystemExit("No se pudo actualizar la pantalla de inicio Mecánico")
 needle='autocomplete="off"></label><div class="mo-order-filters"'
 replacement='autocomplete="off"><button type="button" id="mo-order-clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda">×</button></label><div class="mo-order-filters"'
