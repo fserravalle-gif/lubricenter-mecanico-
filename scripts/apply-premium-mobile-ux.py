@@ -22,7 +22,7 @@ js=js.replace(new_views,new_views+nav_setup,1)
 landing="view='mechanic';render();updateConnectionStatus();"
 if landing not in js: raise SystemExit("No se encontró el inicio de sesión Mecánico")
 js=js.replace(landing,"view='home';render();updateConnectionStatus();",1)
-home=r''function mechanicHomeView(){
+home=r'''function mechanicHomeView(){
  const orders=(db.mechanicOrders||[]).filter(o=>!o.mechanicUserId||o.mechanicUserId===currentUser?.id||currentUser?.id==='mechanic-local');
  const empty=orders.length===0;
  shell(`<section class="mechanic-home">
