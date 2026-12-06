@@ -55,3 +55,17 @@ La primera carga debe ser una exportación JSON del sistema de PC, validada ante
 - Probar aislamiento propietario/Mecánico, sincronización offline/online y ausencia de campos financieros antes de habilitar el uso real.
 
 **Protección:** no ejecutar todavía `supabase-single-db.sql`, `supabase-multipc-stock.sql` ni `Lubricenter-Supabase-Preparacion-1.8.5.sql` directamente en producción. Son bases owner-only y deben integrarse con el modelo de personal antes de activar el APK.
+
+
+## Diseño de autorización documentado — 6 de diciembre de 2026
+
+Se creó `docs/DISENO-AUTORIZACION-MULTITALLER.md` en esta misma rama documental. Define:
+- separación entre propietario, administrador delegado, mecánico y cliente final;
+- membresías privadas usuario–taller con estado activo/revocado;
+- políticas RLS con validación de taller, asignación y USING/WITH CHECK;
+- superficie operativa saneada y órdenes/eventos append-only;
+- flujo de bootstrap sin inventar identidad del propietario;
+- sincronización offline-first e idempotencia;
+- matriz de pruebas negativas con dos talleres y dos mecánicos.
+
+Este archivo es una propuesta para revisión, no SQL ejecutable. No se crearon tablas, cuentas ni migraciones en Supabase. La siguiente decisión pendiente es confirmar la cuenta/email del propietario para diseñar el bootstrap, y definir qué facultades operativas tendrá el administrador delegado.
