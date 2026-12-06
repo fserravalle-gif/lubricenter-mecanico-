@@ -1,4 +1,4 @@
-name: Build Lubricenter Android APK # premium mechanic workbench 1.8.8.40 home-regex-fixed
+name: Build Lubricenter Android APK # premium mechanic workbench 1.8.8.40 nav-fixed-string-check
 on:
   workflow_dispatch:
   push:
@@ -572,7 +572,7 @@ jobs:
           set +e
           node --check "$WEB/app.js"; APP_CHECK=$?; echo "APP_JS_CHECK=$APP_CHECK"
           node --check "$WEB/sw.js"; SW_CHECK=$?; echo "SW_JS_CHECK=$SW_CHECK"
-          grep -q "var onlyWorkshopViews=['home','mechanic','wega','inventory'];" "$WEB/app.js"; NAV_CHECK=$?; echo "NAV_CHECK=$NAV_CHECK"
+          grep -Fq "var onlyWorkshopViews=['home','mechanic','wega','inventory'];" "$WEB/app.js"; NAV_CHECK=$?; echo "NAV_CHECK=$NAV_CHECK"
           grep -q 'mh-quick-grid' "$WEB/app.js"; GRID_CHECK=$?; echo "GRID_CHECK=$GRID_CHECK"
           grep -q 'mo-order-clear' "$WEB/app.js"; CLEAR_CHECK=$?; echo "CLEAR_CHECK=$CLEAR_CHECK"
           grep -q 'lubricenter-android-mecanico-v1-8-8-40-mobile-ux' "$WEB/sw.js"; CACHE_CHECK=$?; echo "CACHE_CHECK=$CACHE_CHECK"
