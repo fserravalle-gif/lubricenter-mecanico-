@@ -57,13 +57,13 @@
 .screen-actions .btn{flex:1;min-height:44px}
 #services-view .service-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 #booking-view .booking{max-width:720px}
-.social-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px;max-width:520px}
+.social-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:9px;max-width:720px}
 .social-link{display:flex;align-items:center;gap:9px;min-width:0;padding:10px 12px;border:1px solid #293d50;border-radius:12px;background:#0e1d2b;color:var(--text);text-decoration:none;transition:transform .18s ease,border-color .18s ease}
 .social-link:active{transform:scale(.98)}
 .social-link svg{width:28px;height:28px;flex:none}
 .social-link small{display:block;color:var(--muted);font-size:8px;line-height:1.2;margin-bottom:3px}
 .social-link b{display:block;font-size:10px;line-height:1.2}
-.social-link.instagram{border-color:#8b3d7555}.social-link.facebook{border-color:#1877f255}
+.social-link.instagram{border-color:#8b3d7555}.social-link.facebook{border-color:#1877f255}.social-link.whatsapp{border-color:#25D36666}
 @media(max-width:560px){.social-links{max-width:none}.social-link{padding:9px 8px;gap:7px}.social-link b{font-size:9px}.social-link svg{width:25px;height:25px}}
 @media(max-width:560px){.contact-strip{grid-template-columns:1fr}.contact-item{min-height:48px}.contact-item b{font-size:10px}.screen-view{padding-top:8px}}
 @media(max-width:380px){#services-view .service-grid{gap:5px}#services-view .service{min-height:108px}}
@@ -84,7 +84,9 @@
 <span><small>Instagram</small><b>Seguinos en Instagram</b></span></a>
 <a class="social-link facebook" href="https://www.facebook.com/share/r/1FMgj6fNAR/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="Seguir a Lubricenter en Facebook">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.875 11.85v-8.38H7.08V12h3.045V9.35c0-3.005 1.79-4.665 4.53-4.665 1.312 0 2.685.235 2.685.235v2.95h-1.512c-1.49 0-1.953.925-1.953 1.875V12h3.325l-.532 3.47h-2.793v8.38A12.003 12.003 0 0 0 24 12"/></svg>
-<span><small>Facebook</small><b>Encontranos en Facebook</b></span></a></div></div><aside class="hero-card"><b>Atención personalizada</b><span>¿No encontrás el filtro o repuesto que buscás? Escribinos con los datos de tu vehículo y te ayudamos a encontrar la aplicación correcta.</span></aside></section>
+<span><small>Facebook</small><b>Encontranos en Facebook</b></span></a><a class="social-link whatsapp" href="https://wa.me/5493718665047" target="_blank" rel="noopener noreferrer" aria-label="Enviar mensaje a Lubricenter por WhatsApp">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#25D366"/><path fill="#fff" d="M17.55 14.45c-.3-.15-1.78-.88-2.06-.98-.28-.1-.48-.15-.68.15-.2.3-.78.98-.96 1.18-.18.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.79-1.68-2.09-.18-.3-.02-.46.13-.61.14-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.02-.53-.08-.15-.68-1.63-.93-2.23-.24-.58-.49-.5-.68-.51h-.58c-.2 0-.53.08-.8.38-.28.3-1.05 1.03-1.05 2.5s1.08 2.9 1.23 3.1c.15.2 2.12 3.24 5.13 4.54.72.31 1.28.5 1.72.64.72.23 1.37.2 1.89.12.58-.09 1.78-.73 2.03-1.43.25-.7.25-1.3.18-1.43-.08-.13-.28-.2-.58-.35z"/><path fill="#fff" d="M12.02 3.2a8.75 8.75 0 0 0-7.5 13.25L3.3 20.8l4.46-1.17A8.8 8.8 0 1 0 12.02 3.2zm0 15.93a7.1 7.1 0 0 1-3.62-.99l-.26-.15-2.65.7.71-2.58-.17-.27a7.1 7.1 0 1 1 5.99 3.29z"/></svg>
+<span><small>WhatsApp</small><b>Envíanos un mensaje</b></span></a></div></div><aside class="hero-card"><b>Atención personalizada</b><span>¿No encontrás el filtro o repuesto que buscás? Escribinos con los datos de tu vehículo y te ayudamos a encontrar la aplicación correcta.</span></aside></section>
 </div><section class="section screen-view" id="services-view" hidden><div class="screen-nav"><button class="back-btn" type="button" data-screen="home">← Inicio</button><span class="eyebrow">LUBRICENTER</span></div><div class="section-head"><div><div class="eyebrow">MANTENIMIENTO</div><h2>Servicios</h2><p>Elegí el trabajo que necesitás y pedí tu turno.</p></div></div><div class="service-grid" id="services"><div class="loading">Cargando servicios…</div></div><div class="screen-actions"><button class="btn primary" type="button" data-screen="booking">Solicitar turno</button><button class="btn secondary" type="button" data-screen="home">Volver al inicio</button></div></section>
 <section class="section screen-view" id="booking-view" hidden><div class="screen-nav"><button class="back-btn" type="button" data-screen="home">← Inicio</button><span class="eyebrow">LUBRICENTER</span></div><div class="section-head"><div><div class="eyebrow">RESERVAS</div><h2>Solicitá tu turno</h2><p>Completá tus datos. La solicitud queda pendiente de confirmación.</p></div></div><div class="booking"><form id="booking-form"><div class="form-grid">
 <div class="field"><label for="customer">Nombre y apellido *</label><input id="customer" name="customer_name" required minlength="2" maxlength="80" autocomplete="name"></div>
