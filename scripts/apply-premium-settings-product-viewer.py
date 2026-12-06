@@ -161,7 +161,7 @@ css_text = css.read_text()
 if "1.8.8.43 · Centro de configuración" not in css_text:
     css.write_text(css_text + "\n" + extra + "\n")
 
-checks = ["data-lc-open-settings","window.__lcPremiumSettingsViewer","data-lc-zoom-in","pinch","premiumSettings.v1"]
+checks = ["data-lc-open-settings","window.__lcPremiumSettingsViewer","data-lc-zoom-in","dos dedos","premiumSettings.v1"]
 for item in checks:
     if item not in js:
         raise SystemExit("Falta una función de configuración/visor: " + item)
