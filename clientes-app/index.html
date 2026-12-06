@@ -60,7 +60,7 @@ function bookingErrorMessage(err){
 $('#booking-form').addEventListener('submit',async e=>{
  e.preventDefault();
  const form=e.currentTarget,btn=$('#send'),status=$('#form-status');
- const digits=phoneInput.value.replace(/\\D/g,'');
+ const digits=phoneInput.value.replace(/\D/g,'');
  if(digits.length<8||digits.length>20){
   phoneInput.setCustomValidity('Ingresá entre 8 y 20 números, incluyendo el código de área.');
   phoneInput.reportValidity();
