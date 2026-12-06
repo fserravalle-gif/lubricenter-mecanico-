@@ -82,3 +82,60 @@
  .mechanic-home{max-width:900px;gap:16px}
  body.mechanic-home-mode .content{max-width:none;padding:22px 24px}
 }
+
+
+/* Matriz responsive de aprobación: teléfono horizontal */
+@media(max-width:700px) and (orientation:landscape) and (max-height:520px){
+  .app-shell{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+  .sidebar{padding:5px 12px 3px}
+  .brand{min-height:27px;padding:0}
+  .mh-brand{gap:8px}
+  .mh-brand img{height:30px;max-width:125px}
+  .mh-brand>div>b{font-size:12px}
+  .mh-brand>div>small{font-size:7px;letter-spacing:.1em}
+  .mh-status{font-size:8px}
+  #nav{left:12px;right:12px;bottom:calc(5px + env(safe-area-inset-bottom,0px));padding:4px 6px;border-radius:13px}
+  #nav .nav-item{min-height:43px;gap:1px;padding:3px 2px}
+  #nav .nav-item .nav-icon{font-size:14px}
+  #nav .nav-item .nav-label{font-size:8px}
+  .content{padding-top:8px;padding-bottom:8px}
+  body.mechanic-home-mode .content{padding:8px 12px 10px}
+  .mechanic-home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
+  .mh-header{grid-column:1/-1;min-height:32px}
+  .mh-control{grid-column:1;padding:11px 13px;border-radius:14px;min-width:0}
+  .mh-control-top{gap:6px}
+  .mh-eyebrow{font-size:8px;letter-spacing:.12em}
+  .mh-lock,.mh-load-test{min-height:32px;padding:0 9px;font-size:10px}
+  .mh-control h1{margin:8px 0 5px;font-size:clamp(17px,3.2vw,23px)}
+  .mh-control>p{font-size:10px;line-height:1.35}
+  .mh-actions{gap:6px;margin-top:10px}
+  .mh-new-order{min-height:36px;padding:0 11px;font-size:10px}
+  .mh-orders-panel{grid-column:2;padding:11px 13px;border-radius:14px;min-width:0}
+  .mh-orders-heading h2{font-size:16px}
+  .mh-orders-heading b{font-size:8px}
+  .mh-orders-subtitle{font-size:9px;margin-top:5px}
+  .mh-empty{min-height:95px;gap:5px}
+  .mh-empty-icon{width:32px;height:32px;font-size:17px}
+  .mh-empty b{font-size:11px}
+  .mh-empty p{font-size:9px}
+  .mh-order-list{gap:5px;margin-top:8px}
+  .mh-order-row{padding:7px 8px;font-size:9px}
+  .mh-footer{grid-column:1/-1;font-size:8px}
+}
+
+/* Tablet vertical: lectura en una columna y acciones amplias */
+@media(min-width:701px) and (orientation:portrait){
+  .mechanic-home{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;gap:14px;align-content:start}
+  .mh-header,.mh-control,.mh-orders-panel,.mh-footer{grid-column:1;grid-row:auto;min-width:0}
+  .mh-control{padding:clamp(18px,3vw,28px)}
+  .mh-control h1{font-size:clamp(25px,3.5vw,34px)}
+  .mh-orders-panel{min-height:260px}
+  .mh-actions{gap:10px;flex-wrap:wrap}
+  .mh-new-order,.mh-load-test{min-height:48px}
+  .mh-order-row{min-height:42px;align-items:center}
+}
+
+/* Evita recortes y desplazamiento lateral en los cuatro tamaños */
+.mechanic-home,.mh-control,.mh-orders-panel,.mh-order-row{box-sizing:border-box;min-width:0}
+.mh-control p,.mh-orders-subtitle,.mh-empty p{overflow-wrap:anywhere}
+@media(hover:none){.mh-quick-card:active,.mh-new-order:active,.mh-lock:active{transform:scale(.985)}}
