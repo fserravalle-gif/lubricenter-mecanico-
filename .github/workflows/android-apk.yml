@@ -623,7 +623,7 @@ jobs:
           grep -q 'data-lc-pref="text"' "$WEB/app.js"
           grep -q 'data-lc-zoom-reset' "$WEB/app.js"
           grep -q 'pointermove' "$WEB/app.js"
-          grep -q '1.8.8.44 · Centro de configuración' "$WEB/styles.css"
+          grep -q '1.8.8.44 · Tarjetas de producto ampliables' "$WEB/styles.css"
           grep -q "lubricenter-logo.svg" "$WEB/app.js"
           grep -q "orientation:landscape" "$WEB/styles.css"
           echo "Inicio aprobado, marca oficial, layout tablet horizontal y permisos Mecánico verificados."
