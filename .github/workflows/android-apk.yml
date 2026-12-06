@@ -734,4 +734,4 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-# Rebuild after correcting the order-filter event handler.
+# Premium workbench filter handler verified for beta 1.8.8.39.
