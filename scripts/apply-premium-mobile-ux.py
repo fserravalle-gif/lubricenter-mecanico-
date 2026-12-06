@@ -28,7 +28,7 @@ home=r'''function mechanicHomeView(){
  const products=(db.products||[]).length;
  shell(`<section class="mechanic-home">
   <header class="mh-header">
-   <div class="mh-brand"><img src="/icons/icon-512.png" alt="Logo oficial Lubricenter"><div><b>LUBRICENTER</b><small>TALLER · PERFIL MECÁNICO</small></div></div>
+   <div class="mh-brand"><img src="/icons/icon-512.png" alt="Logo oficial Lubricenter"><div><b>LUBRICENTER</b><small>HERRAMIENTA DE TALLER</small></div></div>
    <span class="mh-status">● ${navigator.onLine?'EN LÍNEA':'MODO OFFLINE'}</span>
   </header>
   <section class="mh-welcome">
@@ -58,7 +58,7 @@ app.write_text(js)
 css_text=css.read_text(); extra_css=Path(__file__).with_name("premium-mobile-ux.css").read_text()
 if "Lubricenter Mecánico · tres mejoras UX móvil" not in css_text: css.write_text(css_text+"\n"+extra_css)
 sw_text=sw.read_text()
-sw_text,count=re.subn(r"const CACHE = '[^']+';","const CACHE = 'lubricenter-android-mecanico-v1-8-8-40-mobile-ux';",sw_text,count=1)
+sw_text,count=re.subn(r"const CACHE = '[^']+';","const CACHE = 'lubricenter-android-mecanico-v1-8-8-41-productividad';",sw_text,count=1)
 if count!=1: raise SystemExit("No se pudo renovar la caché móvil")
 sw.write_text(sw_text)
 checks=["var onlyWorkshopViews=['home','mechanic','wega','inventory'];",'data-view="wega"',"mh-quick-grid","mo-order-clear","view='home';render();updateConnectionStatus();"]
