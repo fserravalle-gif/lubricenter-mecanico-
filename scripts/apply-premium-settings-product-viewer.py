@@ -187,4 +187,4 @@ checks = ["data-lc-open-settings","window.__lcPremiumSettingsViewer","data-lc-zo
 for item in checks:
     if item not in js:
         raise SystemExit("Falta una función de configuración/visor: " + item)
-print("Configuración premium, preferencias locales y visor de producto con zoom táctil integrados.")
+print("Configuración premium, preferencias locales y visor táctil de productos 1.8.8.44 integrados.")
