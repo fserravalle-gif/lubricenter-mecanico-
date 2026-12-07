@@ -39,6 +39,12 @@
 14. Revocar una membresía activa corta el acceso en la siguiente evaluación de policy/consulta, sin depender de refrescar claims editables.
 15. Repetir una operación con la misma clave de idempotencia no duplica la orden ni el evento.
 16. Versiones concurrentes: conflicto detectado y reportado, sin sobrescribir silenciosamente.
+17. Llamar el helper `private.is_workshop_member` con IDs de taller A/B: el usuario no puede obtener `true` para un taller ajeno.
+18. El helper no acepta `user_id` externo ni claims de `user_metadata` como fuente de permisos; usa la identidad verificada `auth.uid()`.
+19. Usuario `anon` no puede ejecutar el helper; `authenticated` solo recibe booleano y nunca puede leer tablas privadas directamente.
+20. Revocar una membresía invalida el resultado del helper en la siguiente consulta, sin esperar refrescar JWT.
+21. Probar el helper con `NULL`, UUID inexistente, taller suspendido y roles vacíos/desconocidos; debe denegar por defecto.
+22. Confirmar que el propietario efectivo de la función `SECURITY DEFINER` y sus privilegios son mínimos; no existe SQL dinámico y `search_path` está vacío.
 
 ## Evidencia de aceptación
 
@@ -50,3 +56,20 @@
 - Rollback documentado y aprobación antes de cualquier despliegue.
 
 No ejecutar hasta convertir este diseño en migraciones revisadas y configurar el entorno aislado.
+
+
+## Pruebas específicas del helper privado
+
+El archivo `001_private_workshops_memberships.sql.example` propone como alternativa a validar un helper booleano `SECURITY DEFINER` dentro del esquema no expuesto. Es una decisión sensible porque la función ejecuta con privilegios de su propietario.
+
+Antes de aceptar ese patrón, la revisión debe demostrar:
+
+- `auth.uid()` se consulta dentro del cuerpo; no se recibe identidad desde el cliente.
+- Solo se consultan `private.workshops` y `private.staff_memberships`; no hay SQL dinámico ni retorno de filas.
+- `search_path = ''` y todas las relaciones/funciones están cualificadas.
+- `EXECUTE` está revocado a `PUBLIC` y `anon`, y concedido únicamente a `authenticated`.
+- No existe `SELECT` directo para `anon` ni `authenticated` sobre las tablas privadas.
+- El resultado cambia inmediatamente cuando se suspende el taller o se revoca la membresía.
+- Los tests se ejecutan como los roles JWT reales y verifican también el resultado de `RETURNING`.
+
+La alternativa `SECURITY INVOKER` no funciona si el invocador carece de privilegios de lectura sobre las tablas privadas. No concederlos a ciegas: primero resolver el modelo de autorización y la posible recursión RLS. Ninguna de estas opciones está aprobada para producción.
