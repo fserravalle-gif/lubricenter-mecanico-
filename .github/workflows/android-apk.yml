@@ -576,6 +576,14 @@ jobs:
           print("=== PDF / WHATSAPP / STOCK HANDLER AUDIT ===")
           for i,line in hits[:100]: print(f"{i}: {line[:1000]}")
           print("=== HANDLER COUNTS ===")
+          print("=== RESTORE / IMPORT DETAILS ===")
+          for i,line in enumerate(lines):
+              if re.search(r'restoreInput|validateMechanicBackup|backupType|merge.*db|db\s*=\s*sanitizeForMechanic',line,re.I):
+                  print(f"{i+1}: {line[:6000]}")
+          print("=== PRINT / SHARE IMPLEMENTATIONS ===")
+          for i,line in enumerate(lines):
+              if re.search(r'function printMechanicRepairOrder|function shareMechanicOrderWhatsApp|function mechanicOrderMessage',line):
+                  print(f"{i+1}: {line[:6000]}")
           for key,pat in {
             "PDF_button":r'data-mo-pdf',
             "WhatsApp_button":r'data-mo-wa',
