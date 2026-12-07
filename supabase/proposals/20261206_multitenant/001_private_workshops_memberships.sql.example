@@ -49,9 +49,61 @@ create index staff_memberships_user_active_idx
   where status = 'active';
 create index workshops_owner_idx on private.workshops (owner_user_id);
 
--- Helpers propuestos: SECURITY INVOKER, sin aceptar user_id del cliente.
--- Antes de implementarlos, comprobar grants mínimos para leer las tablas
--- privadas y evitar recursión entre policies.
+-- Helper de autorización: esta función es un BORRADOR de diseño y requiere
+-- pruebas de seguridad. Con SECURITY INVOKER y sin SELECT sobre las tablas
+-- privadas, la consulta falla por permisos; conceder SELECT directo puede
+-- crear recursión RLS o exposición accidental.
+--
+-- Alternativa candidata para validar en un proyecto aislado:
+-- SECURITY DEFINER, pero únicamente como predicado booleano estrecho:
+-- * schema private no expuesto por PostgREST;
+-- * search_path vacío y nombres totalmente cualificados;
+-- * auth.uid() se obtiene dentro de la función (nunca aceptar user_id);
+-- * no devolver filas ni datos de membresía;
+-- * EXECUTE solo a authenticated, revocado a PUBLIC y anon;
+-- * revisar owner de la función, RLS de tablas internas y Advisors;
+-- * probar suplantación, taller cruzado y revocación con pgTAP.
+-- Si estas condiciones no pueden demostrarse, no usar SECURITY DEFINER:
+-- diseñar otra arquitectura de autorización antes de continuar.
+create or replace function private.is_workshop_member(
+  p_workshop_id uuid,
+  p_roles text[] default null
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select exists (
+    select 1
+    from private.workshops w
+    where w.id = p_workshop_id
+      and w.status = 'active'
+      and (
+        w.owner_user_id = (select auth.uid())
+        or exists (
+          select 1
+          from private.staff_memberships m
+          where m.workshop_id = w.id
+            and m.user_id = (select auth.uid())
+            and m.status = 'active'
+            and (p_roles is null or m.role = any (p_roles))
+        )
+      )
+  );
+$function$;
+
+-- Mantener el esquema privado cerrado. La función se expone solo como
+-- predicado booleano a usuarios autenticados; nunca conceder acceso a tablas.
+revoke all on all tables in schema private from public, anon, authenticated;
+revoke all on all functions in schema private from public, anon, authenticated;
+grant usage on schema private to authenticated;
+grant execute on function private.is_workshop_member(uuid, text[]) to authenticated;
+
+-- Antes de adoptar esta alternativa: comprobar que el owner de la función
+-- tiene solo los privilegios necesarios, que no existe SQL dinámico, y que
+-- el cuerpo solo consulta estas dos tablas y auth.uid(). Ejecutar Advisors.
 create or replace function private.is_workshop_member(
   p_workshop_id uuid,
   p_roles text[] default null
