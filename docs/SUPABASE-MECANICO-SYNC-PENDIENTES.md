@@ -83,3 +83,18 @@ Se contrastó el diseño con la guía oficial RLS vigente y el changelog. Antes 
 No hay cambio de código Android ni de dependencias: el cambio Kotlin SDK anunciado por Supabase el 1-dic solo sería relevante si el proyecto decide adoptar esa versión. Producción continúa intacta.
 
 Ver el detalle en [Diseño de autorización multi-taller](DISENO-AUTORIZACION-MULTITALLER.md).
+
+
+## Continuidad sin costos de Supabase — 6 de diciembre de 2026
+
+El usuario confirmó que **no autoriza costos de Supabase por ahora**. Por lo tanto, no se crea development branch, proyecto alternativo ni otro recurso facturable. La cotización previa de USD 0,01344/h para una branch queda solo como referencia; no se generó cargo por una branch porque no se creó.
+
+Se avanzó exclusivamente en documentación y plantillas dentro de la rama documental de GitHub:
+
+- Se retiró del ejemplo SQL el helper duplicado `private.is_workshop_member`, que mezclaba dos implementaciones incompatibles (`SECURITY DEFINER` y `SECURITY INVOKER`) y grants contradictorios. No se reemplazó por otra función hasta resolver la arquitectura RLS.
+- Se agregaron comprobaciones estructurales pgTAP para tablas, columnas, RLS, privilegios directos sobre el esquema privado y ausencia de columnas financieras en órdenes/eventos.
+- Se aclaró que las plantillas `.sql.example` no son tests ejecutables y que no se ha corrido `supabase test db`.
+- Se documentó que no se activa CI con Supabase ni se inicia Docker/CLI automáticamente en esta etapa.
+- No se ejecutó SQL, no se habilitó pgTAP, no se crearon usuarios Auth y no se modificó el proyecto productivo.
+
+**Estado:** preparación documental actualizada; pruebas reales, integración de Auth, esquema de órdenes y sincronización siguen pendientes de entorno de pruebas y aprobación.
