@@ -1,0 +1,92 @@
+-- NO EJECUTAR: ejemplo de diseño, no migración.
+-- Requiere revisión de nombres, constraints, grants y versión de Postgres.
+-- No pegar en SQL Editor de producción.
+
+-- Esquema no expuesto por PostgREST. La configuración Data API también
+-- debe revisarse explícitamente en el proyecto aislado.
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+
+-- El propietario del taller es una identidad Auth inmutable desde el cliente.
+create table private.workshops (
+  id uuid primary key default gen_random_uuid(),
+  owner_user_id uuid not null references auth.users(id) on delete restrict,
+  name text not null check (length(trim(name)) between 1 and 120),
+  status text not null default 'active'
+    check (status in ('active', 'suspended', 'closed')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- El owner se representa en workshops.owner_user_id, no como una membresía
+-- que un administrador pueda editar o revocar accidentalmente.
+create table private.staff_memberships (
+  id uuid primary key default gen_random_uuid(),
+  workshop_id uuid not null references private.workshops(id) on delete restrict,
+  user_id uuid not null references auth.users(id) on delete restrict,
+  role text not null check (role in ('admin', 'mechanic')),
+  status text not null default 'active'
+    check (status in ('invited', 'active', 'suspended', 'revoked')),
+  -- Capacidades explícitas para admins; mechanic debe tener todas en false.
+  can_manage_staff boolean not null default false,
+  can_manage_catalog boolean not null default false,
+  can_manage_appointments boolean not null default false,
+  can_view_finance boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (workshop_id, user_id),
+  check (
+    role <> 'mechanic'
+    or (
+      not can_manage_staff and not can_manage_catalog
+      and not can_manage_appointments and not can_view_finance
+    )
+  )
+);
+
+create index staff_memberships_user_active_idx
+  on private.staff_memberships (user_id, workshop_id)
+  where status = 'active';
+create index workshops_owner_idx on private.workshops (owner_user_id);
+
+-- Helpers propuestos: SECURITY INVOKER, sin aceptar user_id del cliente.
+-- Antes de implementarlos, comprobar grants mínimos para leer las tablas
+-- privadas y evitar recursión entre policies.
+create or replace function private.is_workshop_member(
+  p_workshop_id uuid,
+  p_roles text[] default null
+)
+returns boolean
+language sql
+stable
+security invoker
+set search_path = ''
+as $function$
+  select exists (
+    select 1
+    from private.workshops w
+    where w.id = p_workshop_id
+      and w.status = 'active'
+      and (
+        w.owner_user_id = (select auth.uid())
+        or exists (
+          select 1
+          from private.staff_memberships m
+          where m.workshop_id = w.id
+            and m.user_id = (select auth.uid())
+            and m.status = 'active'
+            and (p_roles is null or m.role = any (p_roles))
+        )
+      )
+  );
+$function$;
+
+-- No crear policies/grants finales hasta probar cómo resolver la lectura
+-- de membresías sin abrir el esquema privado. Una alternativa es una función
+-- de autorización cuidadosamente revisada, pero SECURITY DEFINER no es
+-- el valor por defecto y requiere justificación independiente.
+revoke all on all tables in schema private from public, anon, authenticated;
+revoke all on all functions in schema private from public, anon, authenticated;
+
+-- Índices, grants de ejecución y policies se definirán tras el prototipo
+-- en un proyecto aislado. No habilitar acceso directo a estas tablas.
