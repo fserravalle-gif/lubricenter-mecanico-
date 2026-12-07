@@ -1,0 +1,73 @@
+-- NO EJECUTAR: ejemplo de diseño, no migración.
+-- No pegar en SQL Editor de producción.
+-- Campos deliberadamente operativos: no agregar costos, márgenes, caja,
+-- compras, precios de proveedor ni datos financieros al modelo mecánico.
+
+create table private.work_orders (
+  id uuid primary key default gen_random_uuid(),
+  workshop_id uuid not null references private.workshops(id) on delete restrict,
+  customer_display_name text,
+  customer_phone text,
+  vehicle_make text,
+  vehicle_model text,
+  vehicle_year integer check (vehicle_year is null or vehicle_year between 1950 and 2100),
+  vehicle_plate text,
+  odometer_km integer check (odometer_km is null or odometer_km >= 0),
+  customer_complaint text,
+  diagnosis text,
+  work_to_perform text,
+  observations text,
+  status text not null default 'open'
+    check (status in ('open', 'in_progress', 'waiting_parts', 'completed', 'cancelled')),
+  assigned_mechanic_user_id uuid references auth.users(id) on delete restrict,
+  created_by_user_id uuid not null references auth.users(id) on delete restrict,
+  idempotency_key text not null,
+  version bigint not null default 1 check (version > 0),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (workshop_id, idempotency_key)
+);
+
+create index work_orders_workshop_status_idx
+  on private.work_orders (workshop_id, status, updated_at desc);
+create index work_orders_assignee_idx
+  on private.work_orders (assigned_mechanic_user_id, workshop_id)
+  where assigned_mechanic_user_id is not null;
+
+-- Historial append-only. Los cambios se agregan como eventos, no se borran.
+create table private.work_order_events (
+  id uuid primary key default gen_random_uuid(),
+  workshop_id uuid not null references private.workshops(id) on delete restrict,
+  work_order_id uuid not null references private.work_orders(id) on delete restrict,
+  actor_user_id uuid not null references auth.users(id) on delete restrict,
+  event_type text not null check (
+    event_type in ('created', 'assigned', 'status_changed', 'note_added', 'work_updated', 'completed')
+  ),
+  event_payload jsonb not null default '{}'::jsonb,
+  idempotency_key text not null,
+  created_at timestamptz not null default now(),
+  unique (workshop_id, idempotency_key)
+);
+
+create index work_order_events_order_created_idx
+  on private.work_order_events (work_order_id, created_at);
+
+-- Políticas intencionalmente no incluidas como SQL ejecutable: requieren
+-- definir y testear una función de autorización sin recursión RLS.
+-- Contrato mínimo:
+-- * SELECT owner/admin: órdenes del taller miembro.
+-- * SELECT mechanic: solo assigned_mechanic_user_id = auth.uid().
+-- * INSERT: actor debe ser miembro autorizado; created_by_user_id = auth.uid().
+-- * UPDATE mechanic: solo órdenes asignadas, y solo columnas operativas
+--   permitidas; nunca workshop_id, assigned_mechanic_user_id, created_by,
+--   idempotency_key o version.
+-- * UPDATE admin/owner: solo según capacidades explícitas y taller propio.
+-- * WITH CHECK debe volver a validar taller, asignación y campos inmutables.
+-- * DELETE: denegado para mechanic; preferir cancelación lógica/evento.
+-- * Events: INSERT con actor_user_id = auth.uid(); SELECT según acceso a
+--   la orden; UPDATE y DELETE denegados a usuarios de aplicación.
+
+-- IMPORTANTE: RLS y GRANT se diseñan conjuntamente. No conceder permisos
+-- generales de escritura a authenticated y confiar solamente en policies.
+-- Probar también INSERT/UPDATE ... RETURNING y confirmar que una denegación
+-- no altera ninguna fila.
