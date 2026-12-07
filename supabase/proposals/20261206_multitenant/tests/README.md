@@ -89,3 +89,15 @@ No se agregó un workflow GitHub Actions que levante Supabase automáticamente. 
 - https://supabase.com/docs/guides/local-development/cli/testing-and-linting
 - https://supabase.com/docs/reference/cli/supabase-test-db
 - https://supabase.com/docs/guides/database/extensions/pgtap
+
+
+## Compatibilidad y cambios recientes de Supabase — 6-dic-2026
+
+Se revisó el changelog oficial. Dos cambios afectan directamente la futura puesta en marcha:
+
+- **Supabase CLI v3 (4-nov-2026):** trabaja local por defecto y solicita confirmación antes de cambios alojados; también elimina comandos obsoletos. Antes de usarla, identificar versión y revisar `--help`; no asumir sintaxis de CLI v2 ni autorizar cambios remotos.
+- **Data API (28-abr-2026, aplicación general 30-oct-2026):** las tablas nuevas ya no quedan expuestas automáticamente. El futuro esquema privado debe permanecer fuera de los esquemas expuestos; cualquier superficie API autorizada debe configurarse explícitamente junto con GRANT y RLS.
+
+El cambio de Kotlin SDK v4 del 1-dic-2026 solo será relevante si la aplicación Android decide actualizar esa dependencia; no se cambió ninguna dependencia en esta etapa.
+
+Fuente: https://supabase.com/changelog.md
