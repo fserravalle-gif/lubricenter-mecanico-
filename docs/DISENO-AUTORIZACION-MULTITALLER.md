@@ -122,3 +122,24 @@ Las pruebas se ejecutan con dos talleres, dos propietarios, al menos dos mecáni
 A 6-dic-2026 el proyecto activo tiene catálogo público y solicitudes de turnos, pero cero usuarios Auth, cero perfiles/roles y cero Edge Functions. No se aplicó este diseño, no se crearon tablas y no se modificaron grants ni políticas. El estado actual sigue siendo local-first; no anunciar sync multiusuario activa.
 
 **Decisión pendiente del usuario:** confirmar identidad/email del propietario para preparar el flujo de bootstrap y definir si el administrador delegado tendrá alguna capacidad adicional a la gestión operativa. Hasta esa confirmación, se mantiene el diseño sin cuentas ni permisos asignados.
+
+
+## 9. Revisión contra documentación oficial Supabase — 6 de diciembre de 2026
+
+Se contrastó el diseño con la guía oficial de RLS (actualizada el 25-nov-2026), la guía de RBAC y el changelog. Se incorporan estos requisitos antes de escribir una migración:
+
+1. **Grants y RLS son controles distintos.** En cada tabla expuesta se debe activar RLS, revocar todos los privilegios heredados de `anon` y `authenticated`, y conceder únicamente operaciones necesarias. En proyectos existentes, PostgreSQL 17 puede heredar también privilegios como `MAINTAIN`; no alcanza con crear policies.
+2. **Pruebas por tabla obligatorias.** Crear un archivo pgTAP por tabla protegida bajo `supabase/tests/` y ejecutar `supabase test db`. Las pruebas deben cubrir allow/deny para SELECT, INSERT, UPDATE y DELETE según corresponda, incluyendo anon, usuario sin membresía, miembro de otro taller, mecánico asignado/no asignado y propietario.
+3. **No confundir UPDATE sin error con actualización real.** Las pruebas de escritura deben usar `RETURNING` y comprobar el valor devuelto; una policy puede filtrar cero filas sin lanzar error. Las pruebas de denegación deben comprobar también que la fila objetivo quedó intacta.
+4. **Funciones auxiliares de membresía.** Una policy que consulta la tabla privada de membresías puede necesitar una función helper en esquema no expuesto para evitar recursión/RLS circular. Preferir SECURITY INVOKER cuando sea viable. Si se justifica SECURITY DEFINER, fijar `search_path = ''`, cualificar todos los objetos, derivar el usuario exclusivamente de `auth.uid()`, no aceptar identidad arbitraria, revocar EXECUTE a PUBLIC/anon y conceder solo lo imprescindible a authenticated. No crear funciones privilegiadas en `public`.
+5. **Revocación efectiva.** Para que una baja de personal tenga efecto sin esperar a que se renueve un JWT, la policy debe consultar membresía activa en base de datos en cada request (o usar una estrategia equivalente con revocación inmediata). No depender exclusivamente de roles/teams almacenados en JWT, porque pueden quedar obsoletos hasta refrescar el token.
+6. **Índices de autorización.** Indexar las columnas utilizadas por RLS: `staff_memberships.user_id`, `staff_memberships.workshop_id`, `work_orders.workshop_id`, `work_orders.assigned_mechanic_user_id` y cualquier FK usada en políticas. Revisar planes y Advisors después de probar; no borrar índices por la sola etiqueta de “no usados”.
+7. **Vistas y columnas.** Las vistas expuestas deben usar `security_invoker = true` cuando corresponda. Considerar grants por columna como defensa adicional, pero la protección principal del mecánico seguirá siendo una proyección/tablas saneadas sin campos financieros.
+
+El changelog consultado no mostró un cambio reciente que altere el patrón SQL de RLS para este diseño. El cambio del SDK Kotlin anunciado el 1-dic-2026 solo afecta a proyectos que decidan adoptar/actualizar `supabase-kt v4`; no justifica cambiar dependencias de la APK sin inspeccionar primero el código y su lockfile.
+
+**Fuentes oficiales consultadas:**
+- https://supabase.com/docs/guides/database/postgres/row-level-security
+- https://supabase.com/docs/guides/api/custom-claims-and-role-based-access-control-rbac
+- https://supabase.com/changelog.md
+
