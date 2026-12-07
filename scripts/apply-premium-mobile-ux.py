@@ -4,13 +4,13 @@ project=Path(sys.argv[1]); web=project/"app/src/main/assets/www"
 app=web/"app.js"; css=web/"styles.css"; sw=web/"sw.js"
 js=app.read_text()
 old_views="var onlyWorkshopViews=['mechanic','inventory'];"
-new_views="var onlyWorkshopViews=['home','mechanic','wega','inventory'];"
+new_views="var onlyWorkshopViews=['mechanic','wega','inventory'];"
 if old_views not in js: raise SystemExit("No se encontró la lista de vistas limitadas al mecánico")
 js=js.replace(old_views,new_views,1)
 nav_setup=r'''
   var workshopNav=document.getElementById('nav');
   if(workshopNav){
-    var workshopTabs=[['home','⌂','Inicio'],['mechanic','▣','Órdenes'],['wega','◈','WEGA'],['inventory','▤','Stock']];
+    var workshopTabs=[['mechanic','▣','Órdenes'],['wega','◈','WEGA'],['inventory','▤','Stock']];
     workshopTabs.forEach(function(tab){
       var button=workshopNav.querySelector('[data-view="'+tab[0]+'"]');
       if(!button){button=document.createElement('button');button.type='button';button.className='nav-item';button.dataset.view=tab[0];button.innerHTML='<span class="nav-icon" aria-hidden="true">'+tab[1]+'</span><span class="nav-label">'+tab[2]+'</span>';}
@@ -21,7 +21,7 @@ nav_setup=r'''
 js=js.replace(new_views,new_views+nav_setup,1)
 landing="view='mechanic';render();updateConnectionStatus();"
 if landing not in js: raise SystemExit("No se encontró el inicio de sesión Mecánico")
-js=js.replace(landing,"view='home';render();updateConnectionStatus();",1)
+js=js.replace(landing,"view='mechanic';render();updateConnectionStatus();",1)
 home=r'''function mechanicHomeView(){
  const orders=(db.mechanicOrders||[]).filter(o=>!o.mechanicUserId||o.mechanicUserId===currentUser?.id||currentUser?.id==='mechanic-local');
  const empty=orders.length===0;
@@ -118,7 +118,7 @@ sw_text=sw.read_text()
 sw_text,count=re.subn(r"const CACHE = '[^']+';","const CACHE = 'lubricenter-android-mecanico-v1-8-8-42-calidad';",sw_text,count=1)
 if count!=1: raise SystemExit("No se pudo renovar la caché móvil")
 sw.write_text(sw_text)
-checks=["var onlyWorkshopViews=['home','mechanic','wega','inventory'];","workshopTabs=[","PANEL DE CONTROL","mo-order-clear","view='home';render();updateConnectionStatus();","lubricenter-logo.svg"]
+checks=["var onlyWorkshopViews=['mechanic','wega','inventory'];","workshopTabs=[","PANEL DE CONTROL","mo-order-clear","view='mechanic';render();updateConnectionStatus();","lubricenter-logo.svg"]
 for item in checks:
     if item not in js: raise SystemExit("Falta una mejora UX: "+item)
 if "Lubricenter Mecánico · tres mejoras UX móvil" not in (css_text+extra_css): raise SystemExit("No se aplicaron los estilos premium móviles")
