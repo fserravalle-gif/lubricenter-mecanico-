@@ -1,13 +1,9 @@
--- NO EJECUTAR: ejemplo de diseño, no migración.
--- Requiere revisión de nombres, constraints, grants y versión de Postgres.
--- No pegar en SQL Editor de producción.
+-- NO EJECUTAR: ejemplo de estructura, NO migración.
+-- Requiere revisión formal, pruebas aisladas y aprobación previa.
 
--- Esquema no expuesto por PostgREST. La configuración Data API también
--- debe revisarse explícitamente en el proyecto aislado.
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
 
--- El propietario del taller es una identidad Auth inmutable desde el cliente.
 create table private.workshops (
   id uuid primary key default gen_random_uuid(),
   owner_user_id uuid not null references auth.users(id) on delete restrict,
@@ -18,16 +14,14 @@ create table private.workshops (
   updated_at timestamptz not null default now()
 );
 
--- El owner se representa en workshops.owner_user_id, no como una membresía
--- que un administrador pueda editar o revocar accidentalmente.
+-- El propietario no se representa como membresía editable por admins.
 create table private.staff_memberships (
   id uuid primary key default gen_random_uuid(),
   workshop_id uuid not null references private.workshops(id) on delete restrict,
   user_id uuid not null references auth.users(id) on delete restrict,
   role text not null check (role in ('admin', 'mechanic')),
-  status text not null default 'active'
+  status text not null default 'invited'
     check (status in ('invited', 'active', 'suspended', 'revoked')),
-  -- Capacidades explícitas para admins; mechanic debe tener todas en false.
   can_manage_staff boolean not null default false,
   can_manage_catalog boolean not null default false,
   can_manage_appointments boolean not null default false,
@@ -49,96 +43,30 @@ create index staff_memberships_user_active_idx
   where status = 'active';
 create index workshops_owner_idx on private.workshops (owner_user_id);
 
--- Helper de autorización: esta función es un BORRADOR de diseño y requiere
--- pruebas de seguridad. Con SECURITY INVOKER y sin SELECT sobre las tablas
--- privadas, la consulta falla por permisos; conceder SELECT directo puede
--- crear recursión RLS o exposición accidental.
+-- Defensa en profundidad: RLS activado y sin policies = denegación por defecto
+-- para roles no privilegiados. Policies pendientes de revisión y tests.
+alter table private.workshops enable row level security;
+alter table private.staff_memberships enable row level security;
+
+-- No otorgar acceso directo a tablas privadas a roles cliente.
+revoke all on all tables in schema private from public, anon, authenticated;
+
+-- Corrección importante: se retiró el helper duplicado/conflictivo que antes
+-- aparecía como SECURITY DEFINER y luego SECURITY INVOKER. No se implementa
+-- un helper hasta resolver la recursión RLS y validar el patrón con pruebas.
 --
--- Alternativa candidata para validar en un proyecto aislado:
--- SECURITY DEFINER, pero únicamente como predicado booleano estrecho:
--- * schema private no expuesto por PostgREST;
--- * search_path vacío y nombres totalmente cualificados;
--- * auth.uid() se obtiene dentro de la función (nunca aceptar user_id);
--- * no devolver filas ni datos de membresía;
--- * EXECUTE solo a authenticated, revocado a PUBLIC y anon;
--- * revisar owner de la función, RLS de tablas internas y Advisors;
--- * probar suplantación, taller cruzado y revocación con pgTAP.
--- Si estas condiciones no pueden demostrarse, no usar SECURITY DEFINER:
--- diseñar otra arquitectura de autorización antes de continuar.
-create or replace function private.is_workshop_member(
-  p_workshop_id uuid,
-  p_roles text[] default null
-)
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $function$
-  select exists (
-    select 1
-    from private.workshops w
-    where w.id = p_workshop_id
-      and w.status = 'active'
-      and (
-        w.owner_user_id = (select auth.uid())
-        or exists (
-          select 1
-          from private.staff_memberships m
-          where m.workshop_id = w.id
-            and m.user_id = (select auth.uid())
-            and m.status = 'active'
-            and (p_roles is null or m.role = any (p_roles))
-        )
-      )
-  );
-$function$;
-
--- Mantener el esquema privado cerrado. La función se expone solo como
--- predicado booleano a usuarios autenticados; nunca conceder acceso a tablas.
-revoke all on all tables in schema private from public, anon, authenticated;
-revoke all on all functions in schema private from public, anon, authenticated;
-grant usage on schema private to authenticated;
-grant execute on function private.is_workshop_member(uuid, text[]) to authenticated;
-
--- Antes de adoptar esta alternativa: comprobar que el owner de la función
--- tiene solo los privilegios necesarios, que no existe SQL dinámico, y que
--- el cuerpo solo consulta estas dos tablas y auth.uid(). Ejecutar Advisors.
-create or replace function private.is_workshop_member(
-  p_workshop_id uuid,
-  p_roles text[] default null
-)
-returns boolean
-language sql
-stable
-security invoker
-set search_path = ''
-as $function$
-  select exists (
-    select 1
-    from private.workshops w
-    where w.id = p_workshop_id
-      and w.status = 'active'
-      and (
-        w.owner_user_id = (select auth.uid())
-        or exists (
-          select 1
-          from private.staff_memberships m
-          where m.workshop_id = w.id
-            and m.user_id = (select auth.uid())
-            and m.status = 'active'
-            and (p_roles is null or m.role = any (p_roles))
-        )
-      )
-  );
-$function$;
-
--- No crear policies/grants finales hasta probar cómo resolver la lectura
--- de membresías sin abrir el esquema privado. Una alternativa es una función
--- de autorización cuidadosamente revisada, pero SECURITY DEFINER no es
--- el valor por defecto y requiere justificación independiente.
-revoke all on all tables in schema private from public, anon, authenticated;
-revoke all on all functions in schema private from public, anon, authenticated;
-
--- Índices, grants de ejecución y policies se definirán tras el prototipo
--- en un proyecto aislado. No habilitar acceso directo a estas tablas.
+-- Si más adelante se justifica SECURITY DEFINER:
+-- * función en esquema no expuesto y search_path = '';
+-- * identidad obtenida dentro mediante (select auth.uid()), nunca user_id cliente;
+-- * solo booleano, sin filas ni datos de membresía;
+-- * cuerpo fijo, sin SQL dinámico y objetos totalmente cualificados;
+-- * propietario/privilegios mínimos; EXECUTE revocado a PUBLIC y anon;
+-- * EXECUTE a authenticated solo tras revisión independiente y pruebas negativas;
+-- * probar taller ajeno, NULL, UUID inexistente, suspensión y revocación.
+--
+-- No otorgar USAGE del esquema privado ni EXECUTE al cliente hasta definir
+-- el mecanismo final. Verificar además la configuración Data API del proyecto.
+--
+-- Pendiente: work_orders/work_order_events, snapshots saneados, idempotencia,
+-- versionado optimista, políticas owner/admin/mechanic y grants explícitos.
+-- No incluir costos, márgenes, caja, compras ni precios de proveedor.
