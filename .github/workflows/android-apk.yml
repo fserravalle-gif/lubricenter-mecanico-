@@ -562,6 +562,30 @@ jobs:
           grep -q 'MECHANIC_BACKUP_STAMP' "$WEB/app.js"
           grep -q 'v1-8-8-40-premium-workbench' "$WEB/sw.js"
           echo "Centro de trabajo, búsqueda, filtros, respaldo y caché validados."
+      - name: Audit real PDF, WhatsApp and stock handlers
+        shell: bash
+        run: |
+          PROJECT="${{ steps.project.outputs.project_dir }}"
+          WEB="$PROJECT/app/src/main/assets/www"
+          python3 - "$WEB/app.js" <<'PY'
+          from pathlib import Path
+          import re,sys
+          p=Path(sys.argv[1]); lines=p.read_text().splitlines()
+          terms=re.compile(r'data-mo-pdf|data-mo-wa|restore-backup|mo-part-add|mo-stock-result|inventoryView|window\.print|printToPDF|jspdf|jsPDF|whatsapp|wa\.me|sendMessage|createObjectURL|application/pdf|stockMovements|products\.filter',re.I)
+          hits=[(i+1,line.strip()) for i,line in enumerate(lines) if terms.search(line)]
+          print("=== PDF / WHATSAPP / STOCK HANDLER AUDIT ===")
+          for i,line in hits[:100]: print(f"{i}: {line[:1000]}")
+          print("=== HANDLER COUNTS ===")
+          for key,pat in {
+            "PDF_button":r'data-mo-pdf',
+            "WhatsApp_button":r'data-mo-wa',
+            "PDF_real":r'window\.print|printToPDF|jsPDF|jspdf|application/pdf',
+            "WhatsApp_action":r'wa\.me|whatsapp|sendMessage',
+            "stock_products":r'db\.products',
+            "stock_movements":r'db\.stockMovements',
+            "stock_render":r'mo-stock-result|inventoryView'
+          }.items(): print(key, len(re.findall(pat,p.read_text(),re.I)))
+          PY
       - name: Apply three proven mechanic mobile UX upgrades
         shell: bash
         run: |
