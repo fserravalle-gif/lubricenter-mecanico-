@@ -73,3 +73,37 @@ Antes de aceptar ese patrón, la revisión debe demostrar:
 - Los tests se ejecutan como los roles JWT reales y verifican también el resultado de `RETURNING`.
 
 La alternativa `SECURITY INVOKER` no funciona si el invocador carece de privilegios de lectura sobre las tablas privadas. No concederlos a ciegas: primero resolver el modelo de autorización y la posible recursión RLS. Ninguna de estas opciones está aprobada para producción.
+
+
+## Preparación del ejecutor pgTAP (documentación oficial consultada: 6-dic-2026)
+
+Supabase documenta pgTAP como framework para probar estructura, constraints, funciones y RLS. El flujo soportado para pruebas locales es:
+
+```bash
+# En una copia local del repositorio, primero inspeccionar la CLI instalada:
+supabase --version
+supabase --help
+supabase test db --help
+
+# Solo después de revisar config y migraciones locales:
+supabase start
+supabase test db
+```
+
+La CLI ejecuta archivos `.sql` o `.pg` desde `supabase/tests` contra la base local iniciada con `supabase start`; cada archivo corre en una transacción que se revierte al finalizar. No apuntar esta ejecución a la URL ni credenciales del proyecto productivo.
+
+La plantilla `001_multitenant_contract.test.sql.example` está guardada aquí como `.sql.example` intencionalmente: no forma parte del conjunto que ejecuta la CLI y todavía no es una suite aceptada. Solo después de implementar el esquema y policies en un entorno aislado se copiará/adaptará a `supabase/tests/*.test.sql`, revisando cada assertion y ejecutando la suite.
+
+Para pgTAP, la documentación oficial muestra habilitar la extensión en un schema separado, por ejemplo:
+
+```sql
+create extension pgtap with schema extensions;
+```
+
+No se habilitó ni se intentó habilitar en el proyecto de producción.
+
+## Entorno aislado: control de costos
+
+No se creó una rama Supabase todavía. La cotización consultada para una development branch del proyecto seleccionado fue **USD 0,01344 por hora**. La rama puede generar cargos mientras exista. Hace falta autorización explícita del usuario para crearla; hasta entonces el trabajo permanece en esta rama documental de GitHub y no hay base aislada ejecutable.
+
+No crear un proyecto alternativo ni cambiar el proyecto Supabase seleccionado. Una vez autorizado el costo, crear una sola rama temporal, esperar `ACTIVE_HEALTHY`, comprobar extensiones y migraciones heredadas, y recién entonces ejecutar tests. La rama no hereda datos productivos; no asumir que incluye datos reales ni importar datos privados.
