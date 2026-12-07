@@ -69,3 +69,17 @@ Se creó `docs/DISENO-AUTORIZACION-MULTITALLER.md` en esta misma rama documental
 - matriz de pruebas negativas con dos talleres y dos mecánicos.
 
 Este archivo es una propuesta para revisión, no SQL ejecutable. No se crearon tablas, cuentas ni migraciones en Supabase. La siguiente decisión pendiente es confirmar la cuenta/email del propietario para diseñar el bootstrap, y definir qué facultades operativas tendrá el administrador delegado.
+
+## Validación técnica adicional — documentación Supabase 6-dic-2026
+
+Se contrastó el diseño con la guía oficial RLS vigente y el changelog. Antes de crear cualquier migración deberán incorporarse:
+- revocación explícita de grants heredados a `anon` y `authenticated` en cada tabla nueva (en PostgreSQL 17 revisar también privilegios no usados como `MAINTAIN`);
+- pgTAP por tabla, con pruebas positivas y negativas de SELECT/INSERT/UPDATE/DELETE, ejecutadas mediante `supabase test db`;
+- comprobación de escrituras con `RETURNING` y verificación de que las operaciones denegadas no alteraron la fila;
+- helper de membresía en esquema no expuesto solo si hace falta para evitar recursión RLS, con `search_path = ''`, objetos cualificados y EXECUTE mínimo;
+- autorización basada en membresía activa consultada en base de datos para que la revocación no dependa de esperar la renovación del JWT;
+- índices para columnas usadas por las políticas RLS.
+
+No hay cambio de código Android ni de dependencias: el cambio Kotlin SDK anunciado por Supabase el 1-dic solo sería relevante si el proyecto decide adoptar esa versión. Producción continúa intacta.
+
+Ver el detalle en [Diseño de autorización multi-taller](DISENO-AUTORIZACION-MULTITALLER.md).
