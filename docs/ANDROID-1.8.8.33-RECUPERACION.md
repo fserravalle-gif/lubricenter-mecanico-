@@ -43,3 +43,9 @@ Fecha de revisión: 2026-12-08
 - El artefacto descargado no incluye el proyecto Android fuente. No modificar ni sustituir la APK aprobada hasta recuperar el ZIP fuente exacto y ejecutar compilación + pruebas.
 - Mantener la aplicación local-first. No crear recursos ni ramas pagas de Supabase. No tocar la aplicación de escritorio.
 - Esta nota registra hallazgos; no afirma que las mejoras pendientes ya estén implementadas.
+
+## Recuperación del proyecto fuente 1.8.8.29 (8/12/2026)
+- GitHub Actions run #2 `48067983647` terminó SUCCESS y publicó el artefacto temporal `Lubricenter-Android-1.8.8.29-source-inspection`.
+- Artefacto descargado y verificado localmente: `/mnt/data/Lubricenter-Android-1.8.8.29-source-inspection.zip`, 184,650 bytes; ZIP contiene 31 archivos, incluidos Gradle, AndroidManifest, MainActivity.java y assets web completos.
+- Fuente base recuperada localmente; todavía no se modificó ni compiló. APK estable 1.8.8.33 preservada.
+- Retención del artefacto en GitHub: hasta 15/12/2026. Mantener copia local y verificar hash antes de editar.
