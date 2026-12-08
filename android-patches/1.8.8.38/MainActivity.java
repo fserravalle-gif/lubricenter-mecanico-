@@ -12,9 +12,8 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
-import android.os.CancellationSignal;
-import android.os.ParcelFileDescriptor;
-import android.print.PageRange;
+import android.print.PrintManager;
+import android.content.Context;
 import androidx.core.content.FileProvider;
 import android.content.Intent;
 import android.net.Uri;
@@ -34,7 +33,7 @@ public class MainActivity extends ComponentActivity {
     private static final String WEGA_URL = "https://app.wega.com.ar/catalogo/";
     private static final String WEGA_HOST = "app.wega.com.ar";
     private static final int NAVY = Color.rgb(7, 17, 31);
-    private WebView webView, wegaView;
+    private WebView webView, wegaView, pdfRenderer;
     private LinearLayout wegaScreen;
     private FrameLayout root;
     private WebViewAssetLoader assetLoader;
@@ -144,58 +143,36 @@ public class MainActivity extends ComponentActivity {
     }
 
 
+    @SuppressLint("SetJavaScriptEnabled")
     private void createAndSharePdf(String html, String filename) {
         if (html == null || html.length() > 2_000_000) return;
         String clean = (filename == null ? "Orden-Lubricenter" : filename).replaceAll("[^A-Za-z0-9_-]", "_");
-        File dir = new File(getCacheDir(), "orders");
-        if (!dir.exists() && !dir.mkdirs()) return;
-        File pdf = new File(dir, clean + ".pdf");
-        WebView renderer = new WebView(this);
-        renderer.getSettings().setJavaScriptEnabled(false);
-        renderer.getSettings().setAllowFileAccess(false);
-        renderer.getSettings().setAllowContentAccess(false);
-        renderer.setWebViewClient(new WebViewClient() {
+        if (pdfRenderer != null) {
+            pdfRenderer.stopLoading();
+            pdfRenderer.destroy();
+        }
+        pdfRenderer = new WebView(this);
+        pdfRenderer.getSettings().setJavaScriptEnabled(false);
+        pdfRenderer.getSettings().setAllowFileAccess(false);
+        pdfRenderer.getSettings().setAllowContentAccess(false);
+        pdfRenderer.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 return assetLoader.shouldInterceptRequest(request.getUrl());
             }
             @Override public void onPageFinished(WebView view, String url) {
+                PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                if (printManager == null) { showPdfError(); return; }
                 PrintDocumentAdapter adapter = view.createPrintDocumentAdapter(clean);
                 PrintAttributes attrs = new PrintAttributes.Builder()
                     .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
                     .setResolution(new PrintAttributes.Resolution("lubricenter", "Lubricenter", 300, 300))
                     .setMinMargins(PrintAttributes.Margins.NO_MARGINS).build();
-                adapter.onLayout(null, attrs, new CancellationSignal(),
-                    new PrintDocumentAdapter.LayoutResultCallback() {
-                        @Override public void onLayoutFinished(PrintDocumentAdapter.DocumentInfo info, boolean changed) {
-                            ParcelFileDescriptor pfd = null;
-                            try {
-                                pfd = ParcelFileDescriptor.open(pdf, ParcelFileDescriptor.MODE_CREATE |
-                                    ParcelFileDescriptor.MODE_TRUNCATE | ParcelFileDescriptor.MODE_READ_WRITE);
-                                ParcelFileDescriptor output = pfd;
-                                adapter.onWrite(new PageRange[]{PageRange.ALL_PAGES}, output,
-                                    new CancellationSignal(), new PrintDocumentAdapter.WriteResultCallback() {
-                                        @Override public void onWriteFinished(PageRange[] pages) {
-                                            try { output.close(); sharePdfFile(pdf); }
-                                            catch (IOException e) { showPdfError(); }
-                                            finally { renderer.destroy(); }
-                                        }
-                                        @Override public void onWriteFailed(CharSequence error) {
-                                            try { output.close(); } catch (IOException ignored) {}
-                                            renderer.destroy(); showPdfError();
-                                        }
-                                    });
-                            } catch (IOException e) {
-                                if (pfd != null) try { pfd.close(); } catch (IOException ignored) {}
-                                renderer.destroy(); showPdfError();
-                            }
-                        }
-                        @Override public void onLayoutFailed(CharSequence error) {
-                            renderer.destroy(); showPdfError();
-                        }
-                    }, null);
+                // Android administra el ciclo de impresión y permite guardar como PDF
+                // o enviar el documento a una impresora instalada.
+                printManager.print(clean, adapter, attrs);
             }
         });
-        renderer.loadDataWithBaseURL(APP_ORIGIN + "/", html, "text/html", "UTF-8", null);
+        pdfRenderer.loadDataWithBaseURL(APP_ORIGIN + "/", html, "text/html", "UTF-8", null);
     }
 
     private void sharePdfFile(File pdf) {
@@ -231,6 +208,7 @@ public class MainActivity extends ComponentActivity {
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
     @Override protected void onDestroy() {
         closeWega();
+        if (pdfRenderer != null) { pdfRenderer.stopLoading(); pdfRenderer.destroy(); pdfRenderer = null; }
         if (webView != null) {
             webView.removeJavascriptInterface("lubricenterBridge");
             webView.destroy();
