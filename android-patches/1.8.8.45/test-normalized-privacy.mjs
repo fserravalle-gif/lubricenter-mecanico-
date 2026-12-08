@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { sanitizeForMechanic } from './mechanic-data.mjs';
+const variants=['cost','unitCost','averageCost','purchasePrice','wholesaleCost','margin','profit','costPrice','purchaseCost','lastPurchasePrice','supplierPrice','wholesalePrice','markup','grossMargin','profitMargin','marginPercent','costAmount','unitCostPrice','purchase_price','PURCHASEPRICE','Cost Price','Costo','costo_compra','precio_compra','margen_bruto','ganancia','unit_cost_price','supplier_price','lastPurchasePrice'];
+const product={id:'a',name:'Filtro',sku:'F-1',brand:'WEGA',stock:8,price:12000,pvp:12000};
+for(const field of variants) product[field]=999;
+const clean=sanitizeForMechanic({clients:[],vehicles:[],services:[],products:[product],cash:[],purchases:[],sales:[],stockMovements:[],wegaApplications:[],mechanicOrders:[]});
+assert.equal(clean.products[0].stock,8);
+assert.equal(clean.products[0].price,12000);
+assert.equal(clean.products[0].pvp,12000);
+for(const field of variants) assert.equal(Object.hasOwn(clean.products[0],field),false,field);
+console.log('Normalized English/Spanish mechanic privacy tests: 32 assertions passed.');
