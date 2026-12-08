@@ -49,3 +49,12 @@ Fecha de revisión: 2026-12-08
 - Artefacto descargado y verificado localmente: `/mnt/data/Lubricenter-Android-1.8.8.29-source-inspection.zip`, 184,650 bytes; ZIP contiene 31 archivos, incluidos Gradle, AndroidManifest, MainActivity.java y assets web completos.
 - Fuente base recuperada localmente; todavía no se modificó ni compiló. APK estable 1.8.8.33 preservada.
 - Retención del artefacto en GitHub: hasta 15/12/2026. Mantener copia local y verificar hash antes de editar.
+
+## Hallazgo bloqueante confirmado en el código fuente (8/12/2026)
+- `MainActivity.java` no registra `addJavascriptInterface` ni declara una clase puente `lubricenterBridge`, aunque `app.js` invoca `window.lubricenterBridge.openWega()` para abrir el catálogo integrado.
+- El `WebViewClient.shouldOverrideUrlLoading()` devuelve `true` para todo host distinto de `appassets.androidplatform.net`; por lo tanto, la navegación al dominio oficial WEGA queda bloqueada dentro del WebView. El fallback `window.open()` tampoco tiene un manejador nativo de ventanas nuevas (`WebChromeClient.onCreateWindow`).
+- Resultado: el botón «Abrir WEGA integrado · Chromium» no tiene un camino nativo funcional en este proyecto fuente tal como está. Esto explica el pendiente reportado, pero aún debe confirmarse con prueba dinámica.
+- La app web registra `onWegaScreenshot` como callback JavaScript; no existe implementación nativa que entregue capturas. La captura no está resuelta para Android.
+- `AndroidManifest.xml` declara `allowBackup=true`; revisar y desactivar respaldo automático de datos locales sensibles antes de publicar una versión estable.
+- No se encontraron `gradlew` ni wrapper en el ZIP fuente; el workflow instala Gradle 8.9 en el runner. Compilación local no disponible en este entorno (no se encontró Gradle ni Android SDK).
+- No se modificó todavía el código fuente ni se generó APK nueva. Próxima implementación segura: puente nativo acotado para abrir WEGA en WebView interno con allowlist de dominios, navegación de regreso y bloqueo de enlaces externos no confiables; decidir captura nativa por separado y probar en dispositivo.
