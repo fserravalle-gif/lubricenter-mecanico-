@@ -40,8 +40,8 @@ jobs:
           import re,sys,shutil
           p=Path(sys.argv[1])
           g=p/'app/build.gradle'; s=g.read_text()
-          s,n1=re.subn(r'(?m)^(\\s*versionCode\\s*(?:=\\s*)?)18829\\b',r'\\g<1>18838',s,count=1)
-          s,n2=re.subn(r'(?m)^(\\s*versionName\\s*(?:=\\s*)?["\\'])1\\.8\\.8\\.29(["\\'])',r'\\g<1>1.8.8.38\\g<2>',s,count=1)
+          s,n1=re.subn(r'(?m)^(\s*versionCode\s*(?:=\s*)?)18829\b',r'\g<1>18838',s,count=1)
+          s,n2=re.subn(r'(?m)^(\s*versionName\s*(?:=\s*)?["\'])1\.8\.8\.29(["\'])',r'\g<1>1.8.8.38\g<2>',s,count=1)
           if n1!=1 or n2!=1: raise SystemExit(f'Gradle version mismatch: {n1=}, {n2=}')
           if "androidx.core:core:" not in s: s=s.replace('dependencies {', "dependencies {\n    implementation 'androidx.core:core:1.15.0'")
           g.write_text(s)
