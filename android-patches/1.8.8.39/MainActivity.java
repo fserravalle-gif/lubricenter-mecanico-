@@ -142,7 +142,6 @@ public class MainActivity extends ComponentActivity {
 
 
     @SuppressLint("SetJavaScriptEnabled")
-    @SuppressLint("SetJavaScriptEnabled")
     private void createAndSharePdf(String html, String filename) {
         if (html == null || html.length() > 2_000_000) { showPdfError(); return; }
         String clean = (filename == null ? "Orden-Lubricenter" : filename).replaceAll("[^A-Za-z0-9_-]", "_");
