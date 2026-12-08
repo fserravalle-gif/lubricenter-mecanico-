@@ -24,6 +24,14 @@ Fecha de revisión: 2026-12-08
 - No se encontró pantalla/función de ajustes en el JavaScript empaquetado por búsqueda estática.
 - El código contiene controles de rol y limita las vistas del perfil Mecánico a órdenes, inventario y WEGA; esto requiere prueba dinámica para validar el comportamiento real.
 
+
+## Segunda pasada de inspección estática (8/12/2026)
+- Se confirmó que la vista WEGA de esta APK es una base técnica local (productos y aplicaciones guardadas), con botón que abre `https://app.wega.com.ar/catalogo/` mediante el puente nativo `lubricenterBridge.openWega()` cuando está disponible; en ausencia del puente abre el sitio externo en una pestaña.
+- La captura de pantalla del catálogo está implementada en el JavaScript web: vista previa, selección del producto WEGA destino y guardado local de la imagen. Sin embargo, las acciones de captura y edición de aplicaciones están condicionadas al rol propietario; el perfil Mecánico no recibe esas acciones.
+- El texto de la interfaz describe Chromium integrado, sesión persistente y captura manual, pero esta inspección estática no demuestra que el WebView/Chromium se abra correctamente en un teléfono ni que el catálogo remoto permita el flujo.
+- La función `allowedViews()` limita el rol Mecánico a `mechanic`, `inventory` y `wega`; además `applyRoleAccess()` oculta navegación administrativa y edición de perfil. Sigue pendiente comprobar PIN, apertura inicial y navegación en un dispositivo real.
+- La búsqueda en `app.js` localizó funciones explícitas de impresión A4 y apertura de WhatsApp, pero el enlace de WhatsApp solo precarga texto y pide adjuntar manualmente el PDF. No se localizó API Web Share, vibración ni ajustes en ese archivo.
+
 ## Pendientes de producto
 1. Integrar compartir el archivo PDF real mediante Android Sharesheet / Web Share API con fallback a impresión y WhatsApp con texto.
 2. Integrar WEGA como vista embebida de solo lectura, verificando permisos, navegación y compatibilidad del sitio remoto antes de implementar.
