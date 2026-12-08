@@ -4,8 +4,9 @@ on:
   push:
     branches: [ main ]
     paths:
-      - 'android-patches/1.8.8.40/MainActivity.java'
-      - '.github/workflows/android-pdf-1.8.8.40.yml'
+      - 'android-patches/1.8.8.39/MainActivity.java'
+      - 'android-patches/1.8.8.40/apply-backup-patch.py'
+      - '.github/workflows/android-backup-1.8.8.40.yml'
       - 'Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip'
   workflow_dispatch:
 permissions:
@@ -34,7 +35,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/lc"
           unzip -q Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip -d "$RUNNER_TEMP/lc"
           P="$RUNNER_TEMP/lc/Lubricenter-Android-Nativo-1.8.8.29"
-          install -D android-patches/1.8.8.40/MainActivity.java "$P/app/src/main/java/com/lubricenter/mecanico/MainActivity.java"
+          install -D android-patches/1.8.8.39/MainActivity.java "$P/app/src/main/java/com/lubricenter/mecanico/MainActivity.java"
           sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
           python3 android-patches/1.8.8.40/apply-backup-patch.py "$P"
           python3 - "$P" <<'PY'
