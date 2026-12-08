@@ -1,0 +1,101 @@
+name: Lubricenter Android 1.8.8.42 PDF
+# Rebuild after removing duplicate Java annotation
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android-patches/1.8.8.39/MainActivity.java'
+      - 'android-patches/1.8.8.42/apply-import-snapshot-patch.py'
+      - 'android-patches/1.8.8.42/test-recovery-stock.mjs'
+      - '.github/workflows/android-backup-1.8.8.42.yml'
+      - 'Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          accept-android-sdk-licenses: true
+      - name: Build PDF sharing, automatic recovery, normalized stock and restore snapshot APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          unzip -t Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip
+          mkdir -p "$RUNNER_TEMP/lc"
+          unzip -q Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip -d "$RUNNER_TEMP/lc"
+          P="$RUNNER_TEMP/lc/Lubricenter-Android-Nativo-1.8.8.29"
+          install -D android-patches/1.8.8.39/MainActivity.java "$P/app/src/main/java/com/lubricenter/mecanico/MainActivity.java"
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          python3 android-patches/1.8.8.42/apply-import-snapshot-patch.py "$P"
+          node --check "$P/app/src/main/assets/www/app.js"
+          cp android-patches/1.8.8.42/test-recovery-stock.mjs "$P/app/src/main/assets/www/test-recovery-stock.mjs"
+          node "$P/app/src/main/assets/www/test-mechanic-stock.mjs"
+          rm "$P/app/src/main/assets/www/test-mechanic-stock.mjs"
+          python3 - "$P" <<'PY'
+          from pathlib import Path
+          import re,sys,shutil
+          p=Path(sys.argv[1])
+          g=p/'app/build.gradle'; s=g.read_text()
+          s,n1=re.subn(r'(?m)^(\s*versionCode\s*(?:=\s*)?)18829\b',r'\g<1>18842',s,count=1)
+          s,n2=re.subn(r'(?m)^(\s*versionName\s*(?:=\s*)?["\'])1\.8\.8\.29(["\'])',r'\g<1>1.8.8.42\g<2>',s,count=1)
+          if n1!=1 or n2!=1: raise SystemExit(f'Gradle version mismatch: {n1=}, {n2=}')
+          if "androidx.core:core:" not in s: s=s.replace('dependencies {', "dependencies {\n    implementation 'androidx.core:core:1.15.0'")
+          g.write_text(s)
+          m=p/'app/src/main/AndroidManifest.xml'; ms=m.read_text().replace('android:allowBackup="true"','android:allowBackup="false"')
+          provider='''<provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" /></provider>'''
+          if 'FileProvider' not in ms: ms=ms.replace('</application>',provider+'</application>')
+          m.write_text(ms)
+          x=p/'app/src/main/res/xml/file_paths.xml'; x.parent.mkdir(parents=True,exist_ok=True)
+          x.write_text('<paths xmlns:android="http://schemas.android.com/apk/res/android"><cache-path name="shared_orders" path="orders/" /></paths>')
+          js=p/'app/src/main/assets/www/app.js'; t=js.read_text()
+          start=t.find('async function printMechanicRepairOrder(o)')
+          if start < 0: raise SystemExit('Inspection PDF function missing')
+          end=t.find('\n}',start)
+          if end < 0: raise SystemExit('Inspection PDF function end missing')
+          chunk=t[start:end]
+          bridge="if(window.lubricenterBridge?.shareMechanicOrderPdf){window.lubricenterBridge.shareMechanicOrderPdf(html,'Orden-Lubricenter-'+orderNo);return;}\n "
+          if 'shareMechanicOrderPdf(html' not in chunk:
+              chunk,n=re.subn(r"(const frame=document\.createElement\('iframe'\);)",lambda m:bridge+m.group(1),chunk,count=1)
+              if n!=1: raise SystemExit('Inspection PDF iframe insertion point missing')
+              t=t[:start]+chunk+t[end:]
+          js.write_text(t)
+          assets=p/'app/src/main/assets'; www=assets/'www'
+          if not (www/'index.html').exists(): raise SystemExit('web assets missing')
+          for item in www.iterdir():
+              dest=assets/item.name
+              if item.is_dir():
+                  if dest.exists(): shutil.rmtree(dest)
+                  shutil.copytree(item,dest)
+              else: shutil.copy2(item,dest)
+          idx=assets/'index.html'; idx.write_text(re.sub(r'1\.8\.8\.\d+','1.8.8.42',idx.read_text()))
+          if 'shareMechanicOrderPdf' not in (assets/'app.js').read_text(): raise SystemExit('PDF JS bridge missing')
+          if 'android:allowBackup="true"' in m.read_text(): raise SystemExit('backup must be disabled')
+          PY
+          cat > "$RUNNER_TEMP/kotlin-compat.init.gradle" <<'GRADLE'
+          allprojects {
+            configurations.configureEach {
+              exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+              exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+            }
+          }
+          GRADLE
+          gradle --no-daemon --init-script "$RUNNER_TEMP/kotlin-compat.init.gradle" -p "$P" :app:assembleDebug
+          mkdir -p "$RUNNER_TEMP/out"
+          cp "$P/app/build/outputs/apk/debug/app-debug.apk" "$RUNNER_TEMP/out/Lubricenter-Mecanico-1.8.8.42.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lubricenter-Mecanico-Android-1.8.8.42-WEGA-PDF
+          path: ${{ runner.temp }}/out/Lubricenter-Mecanico-1.8.8.42.apk
+          retention-days: 30
