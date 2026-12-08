@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { sanitizeForMechanic } from './mechanic-data.mjs';
+import { validateMechanicBackup } from './backup-validation.mjs';
+const variants=['cost','unitCost','averageCost','purchasePrice','wholesaleCost','margin','profit','costPrice','purchaseCost','lastPurchasePrice','supplierPrice','wholesalePrice','markup','grossMargin','profitMargin','marginPercent','costAmount','unitCostPrice'];
+const product={id:'a',name:'Filtro',sku:'F-1',brand:'WEGA',stock:8,price:12000,pvp:12000};
+for(const field of variants) product[field]=999;
+const clean=sanitizeForMechanic({clients:[],vehicles:[],services:[],products:[product],cash:[],purchases:[],sales:[],stockMovements:[],wegaApplications:[],mechanicOrders:[]});
+assert.equal(clean.products[0].stock,8);
+assert.equal(clean.products[0].price,12000);
+for(const field of variants) assert.equal(Object.hasOwn(clean.products[0],field),false,field);
+const valid={clients:[],vehicles:[],services:[],products:[{id:'a'}],cash:[],purchases:[],sales:[],stockMovements:[],wegaApplications:[],mechanicOrders:[]};
+assert.equal(validateMechanicBackup(valid).valid,true);
+assert.equal(validateMechanicBackup({...valid,products:undefined}).valid,false);
+assert.equal(validateMechanicBackup({...valid,products:[null]}).valid,false);
+assert.equal(validateMechanicBackup({...valid,products:[],vehicles:[],clients:[],mechanicOrders:[]}).valid,false);
+console.log('Mechanic privacy and backup validation: 23 assertions passed.');
