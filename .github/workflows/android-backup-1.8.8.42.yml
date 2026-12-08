@@ -41,8 +41,8 @@ jobs:
           python3 android-patches/1.8.8.42/apply-import-snapshot-patch.py "$P"
           node --check "$P/app/src/main/assets/www/app.js"
           cp android-patches/1.8.8.42/test-recovery-stock.mjs "$P/app/src/main/assets/www/test-recovery-stock.mjs"
-          node "$P/app/src/main/assets/www/test-mechanic-stock.mjs"
-          rm "$P/app/src/main/assets/www/test-mechanic-stock.mjs"
+          node "$P/app/src/main/assets/www/test-recovery-stock.mjs"
+          rm "$P/app/src/main/assets/www/test-recovery-stock.mjs"
           python3 - "$P" <<'PY'
           from pathlib import Path
           import re,sys,shutil
