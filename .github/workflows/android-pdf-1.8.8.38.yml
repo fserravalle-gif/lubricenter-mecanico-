@@ -57,9 +57,9 @@ jobs:
           end=t.find('\n}',start)
           if end < 0: raise SystemExit('Inspection PDF function end missing')
           chunk=t[start:end]
-          bridge="if(window.lubricenterBridge?.shareMechanicOrderPdf){window.lubricenterBridge.shareMechanicOrderPdf(html,'Orden-Lubricenter-'+orderNo);return;}\\n "
+          bridge="if(window.lubricenterBridge?.shareMechanicOrderPdf){window.lubricenterBridge.shareMechanicOrderPdf(html,'Orden-Lubricenter-'+orderNo);return;}\n "
           if 'shareMechanicOrderPdf(html' not in chunk:
-              chunk,n=re.subn(r"(const frame=document\\.createElement\\('iframe'\\);)",lambda m:bridge+m.group(1),chunk,count=1)
+              chunk,n=re.subn(r"(const frame=document\.createElement\('iframe'\);)",lambda m:bridge+m.group(1),chunk,count=1)
               if n!=1: raise SystemExit('Inspection PDF iframe insertion point missing')
               t=t[:start]+chunk+t[end:]
           js.write_text(t)
