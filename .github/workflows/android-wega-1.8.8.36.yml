@@ -6,7 +6,7 @@ on:
     paths:
       - 'Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip'
       - 'android-patches/1.8.8.37/MainActivity.java'
-      - '.github/workflows/android-wega-1.8.8.36.yml'
+      - '.github/workflows/android-wega-1.8.8.37.yml'
 permissions:
   contents: read
 jobs:
@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: |
           P='${{ steps.project.outputs.dir }}'
-          install -D android-patches/1.8.8.36/MainActivity.java "$P/app/src/main/java/com/lubricenter/mecanico/MainActivity.java"
+          install -D android-patches/1.8.8.37/MainActivity.java "$P/app/src/main/java/com/lubricenter/mecanico/MainActivity.java"
           python3 - "$P" <<'PY'
           from pathlib import Path
           import re,sys
@@ -36,7 +36,7 @@ jobs:
           g=p/'app/build.gradle'
           s=g.read_text()
           s,n1=re.subn(r'(?m)^(\s*versionCode\s*(?:=\s*)?)18829\b',r'\g<1>18837',s,count=1)
-          s,n2=re.subn(r'(?m)^(\s*versionName\s*(?:=\s*)?["\'])1\.8\.8\.29(["\'])',r'\g<1>1.8.8.36\g<2>',s,count=1)
+          s,n2=re.subn(r'(?m)^(\s*versionName\s*(?:=\s*)?["\'])1\.8\.8\.29(["\'])',r'\g<1>1.8.8.37\g<2>',s,count=1)
           if n1!=1 or n2!=1: raise SystemExit(f'Gradle version mismatch: {n1=}, {n2=}')
           g.write_text(s)
           m=p/'app/src/main/AndroidManifest.xml'
@@ -46,7 +46,7 @@ jobs:
           m.write_text(s)
           f=p/'app/src/main/assets/www/index.html'
           if f.exists():
-              t=re.sub(r'1\.8\.8\.\d+', '1.8.8.36', f.read_text())
+              t=re.sub(r'1\.8\.8\.\d+', '1.8.8.37', f.read_text())
               f.write_text(t)
           assets=p/'app/src/main/assets'
           www=assets/'www'
