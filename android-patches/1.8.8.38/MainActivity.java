@@ -155,6 +155,9 @@ public class MainActivity extends ComponentActivity {
         renderer.getSettings().setAllowFileAccess(false);
         renderer.getSettings().setAllowContentAccess(false);
         renderer.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return assetLoader.shouldInterceptRequest(request.getUrl());
+            }
             @Override public void onPageFinished(WebView view, String url) {
                 PrintDocumentAdapter adapter = view.createPrintDocumentAdapter(clean);
                 PrintAttributes attrs = new PrintAttributes.Builder()
