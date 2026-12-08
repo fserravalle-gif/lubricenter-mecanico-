@@ -6,10 +6,12 @@ on:
     paths:
       - 'android-patches/1.8.8.39/MainActivity.java'
       - 'android-patches/1.8.8.43/apply-privacy-patch.py'
-      - 'android-patches/1.8.8.45/apply-wega-native-screen.py'
+      - 'android-patches/1.8.8.44/apply-wega-native-screen.py'
+      - 'android-patches/1.8.8.45/apply-normalized-privacy.py'
       - 'android-patches/1.8.8.43/test-privacy-validation.mjs'
-      - 'android-patches/1.8.8.45/test-wega-native-screen.py'
-      - '.github/workflows/android-wega-native-1.8.8.45.yml'
+      - 'android-patches/1.8.8.44/test-wega-native-screen.py'
+      - 'android-patches/1.8.8.45/test-normalized-privacy.mjs'
+      - '.github/workflows/android-privacy-wega-1.8.8.45.yml'
       - 'Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip'
   workflow_dispatch:
 permissions:
@@ -42,9 +44,10 @@ jobs:
           sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
           python3 android-patches/1.8.8.42/apply-import-snapshot-patch.py "$P"
           python3 android-patches/1.8.8.43/apply-privacy-patch.py "$P"
-          python3 android-patches/1.8.8.45/apply-wega-native-screen.py "$P"
+          python3 android-patches/1.8.8.44/apply-wega-native-screen.py "$P"
+          python3 android-patches/1.8.8.45/apply-normalized-privacy.py "$P"
           node --check "$P/app/src/main/assets/www/app.js"
-          python3 android-patches/1.8.8.45/test-wega-native-screen.py "$P/app/src/main/java/com/lubricenter/mecanico/MainActivity.java"
+          python3 android-patches/1.8.8.44/test-wega-native-screen.py "$P/app/src/main/java/com/lubricenter/mecanico/MainActivity.java"
           cp android-patches/1.8.8.45/test-normalized-privacy.mjs "$P/app/src/main/assets/www/test-normalized-privacy.mjs"
           node "$P/app/src/main/assets/www/test-normalized-privacy.mjs"
           rm "$P/app/src/main/assets/www/test-normalized-privacy.mjs"
