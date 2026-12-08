@@ -5,7 +5,8 @@ on:
     branches: [ main ]
     paths:
       - 'android-patches/1.8.8.39/MainActivity.java'
-      - 'android-patches/1.8.8.41/apply-backup-patch.py'
+      - 'android-patches/1.8.8.41/apply-recovery-stock-patch.py'
+      - 'android-patches/1.8.8.41/test-mechanic-stock.mjs'
       - '.github/workflows/android-backup-1.8.8.41.yml'
       - 'Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip'
   workflow_dispatch:
@@ -37,7 +38,11 @@ jobs:
           P="$RUNNER_TEMP/lc/Lubricenter-Android-Nativo-1.8.8.29"
           install -D android-patches/1.8.8.39/MainActivity.java "$P/app/src/main/java/com/lubricenter/mecanico/MainActivity.java"
           sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
-          python3 android-patches/1.8.8.41/apply-backup-patch.py "$P"
+          python3 android-patches/1.8.8.41/apply-recovery-stock-patch.py "$P"
+          node --check "$P/app/src/main/assets/www/app.js"
+          cp android-patches/1.8.8.41/test-mechanic-stock.mjs "$P/app/src/main/assets/www/test-mechanic-stock.mjs"
+          node "$P/app/src/main/assets/www/test-mechanic-stock.mjs"
+          rm "$P/app/src/main/assets/www/test-mechanic-stock.mjs"
           python3 - "$P" <<'PY'
           from pathlib import Path
           import re,sys,shutil
