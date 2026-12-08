@@ -29,3 +29,11 @@ jobs:
           echo "===== INDEX HEADER ====="
           INDEX="$(find "$RUNNER_TEMP/src" -path '*/app/src/main/assets/www/index.html' -print -quit)"
           sed -n '1,100p' "$INDEX"
+
+      - name: Publish recovered Android source archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lubricenter-Android-1.8.8.29-source-inspection
+          path: ${{ runner.temp }}/src/
+          if-no-files-found: error
+          retention-days: 7
