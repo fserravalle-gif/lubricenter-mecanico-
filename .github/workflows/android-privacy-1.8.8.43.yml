@@ -7,7 +7,7 @@ on:
       - 'android-patches/1.8.8.39/MainActivity.java'
       - 'android-patches/1.8.8.43/apply-privacy-patch.py'
       - 'android-patches/1.8.8.43/test-privacy-validation.mjs'
-      - '.github/workflows/android-backup-1.8.8.43.yml'
+      - '.github/workflows/android-privacy-1.8.8.43.yml'
       - 'Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip'
   workflow_dispatch:
 permissions:
@@ -38,9 +38,10 @@ jobs:
           P="$RUNNER_TEMP/lc/Lubricenter-Android-Nativo-1.8.8.29"
           install -D android-patches/1.8.8.39/MainActivity.java "$P/app/src/main/java/com/lubricenter/mecanico/MainActivity.java"
           sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
-          python3 android-patches/1.8.8.43/apply-import-snapshot-patch.py "$P"
+          python3 android-patches/1.8.8.42/apply-import-snapshot-patch.py "$P"
+          python3 android-patches/1.8.8.43/apply-privacy-patch.py "$P"
           node --check "$P/app/src/main/assets/www/app.js"
-          cp android-patches/1.8.8.43/test-recovery-stock.mjs "$P/app/src/main/assets/www/test-recovery-stock.mjs"
+          cp android-patches/1.8.8.43/test-privacy-validation.mjs "$P/app/src/main/assets/www/test-privacy-validation.mjs"
           node "$P/app/src/main/assets/www/test-privacy-validation.mjs"
           rm "$P/app/src/main/assets/www/test-privacy-validation.mjs"
           python3 - "$P" <<'PY'
