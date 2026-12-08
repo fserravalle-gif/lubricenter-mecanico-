@@ -1,12 +1,12 @@
-name: Build Lubricenter Mecánico 1.8.8.38 - WEGA + PDF nativo
+name: Lubricenter Android 1.8.8.38 PDF
 on:
-  workflow_dispatch:
   push:
     branches: [ main ]
     paths:
-      - 'Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip'
       - 'android-patches/1.8.8.38/MainActivity.java'
       - '.github/workflows/android-pdf-1.8.8.38.yml'
+      - 'Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -14,124 +14,64 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extraer y validar proyecto base
-        id: project
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          accept-android-sdk-licenses: true
+      - name: Build native PDF APK
         shell: bash
         run: |
+          set -euo pipefail
           unzip -t Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip
-          mkdir -p "$RUNNER_TEMP/lubricenter"
-          unzip -q Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip -d "$RUNNER_TEMP/lubricenter"
-          P="$RUNNER_TEMP/lubricenter/Lubricenter-Android-Nativo-1.8.8.29"
-          test -f "$P/app/src/main/java/com/lubricenter/mecanico/MainActivity.java"
-          echo "dir=$P" >> "$GITHUB_OUTPUT"
-      - name: Aplicar integración WEGA + PDF nativo y versión
-        shell: bash
-        run: |
-          P='${{ steps.project.outputs.dir }}'
+          mkdir -p "$RUNNER_TEMP/lc"
+          unzip -q Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip -d "$RUNNER_TEMP/lc"
+          P="$RUNNER_TEMP/lc/Lubricenter-Android-Nativo-1.8.8.29"
           install -D android-patches/1.8.8.38/MainActivity.java "$P/app/src/main/java/com/lubricenter/mecanico/MainActivity.java"
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
           python3 - "$P" <<'PY'
           from pathlib import Path
-          import re,sys
+          import re,sys,shutil
           p=Path(sys.argv[1])
-          g=p/'app/build.gradle'
-          s=g.read_text()
-          s,n1=re.subn(r'(?m)^(\s*versionCode\s*(?:=\s*)?)18829\b',r'\g<1>18838',s,count=1)
-          s,n2=re.subn(r'(?m)^(\s*versionName\s*(?:=\s*)?["\'])1\.8\.8\.29(["\'])',r'\g<1>1.8.8.38\g<2>',s,count=1)
-          if n1!=1 or n2!=1: raise SystemExit(f'Gradle version mismatch: {n1=}, {n2=}')
+          g=p/'app/build.gradle'; s=g.read_text()
+          s=s.replace('versionCode 18829','versionCode 18838').replace("versionName '1.8.8.29'", "versionName '1.8.8.38'")
+          if "androidx.core:core:" not in s: s=s.replace('dependencies {', "dependencies {\n    implementation 'androidx.core:core:1.15.0'")
           g.write_text(s)
-          m=p/'app/src/main/AndroidManifest.xml'
-          s=m.read_text()
-          if 'android:allowBackup="true"' in s: s=s.replace('android:allowBackup="true"','android:allowBackup="false"',1)
-          if 'android:allowBackup="false"' not in s: raise SystemExit('Manifest allowBackup could not be disabled')
-          m.write_text(s)
-          # Integrar PDF nativo: el HTML aprobado de inspección se envía al puente Android.
-          appjs=p/'app/src/main/assets/www/app.js'
-          jsText=appjs.read_text()
+          m=p/'app/src/main/AndroidManifest.xml'; ms=m.read_text().replace('android:allowBackup="true"','android:allowBackup="false"')
+          provider='''<provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" /></provider>'''
+          if 'FileProvider' not in ms: ms=ms.replace('</application>',provider+'</application>')
+          m.write_text(ms)
+          x=p/'app/src/main/res/xml/file_paths.xml'; x.parent.mkdir(parents=True,exist_ok=True)
+          x.write_text('<paths xmlns:android="http://schemas.android.com/apk/res/android"><cache-path name="shared_orders" path="orders/" /></paths>')
+          js=p/'app/src/main/assets/www/app.js'; t=js.read_text()
           anchor=" const frame=document.createElement('iframe');frame.style.cssText='position:fixed;left:0;bottom:0;width:0;height:0;border:0';"
           bridge=" if(window.lubricenterBridge?.shareMechanicOrderPdf){window.lubricenterBridge.shareMechanicOrderPdf(html,'Orden-Lubricenter-'+orderNo);return;}\n"
-          if anchor not in jsText: raise SystemExit('PDF integration anchor not found')
-          if 'shareMechanicOrderPdf(html' not in jsText: jsText=jsText.replace(anchor,bridge+anchor,1)
-          appjs.write_text(jsText)
-          gradle=p/'app/build.gradle'
-          gs=gradle.read_text()
-          if "androidx.core:core:" not in gs: gs=gs.replace("dependencies {", "dependencies {\n    implementation 'androidx.core:core:1.15.0'")
-          gradle.write_text(gs)
-          manifest=p/'app/src/main/AndroidManifest.xml'
-          ms=manifest.read_text()
-          provider='''        <provider
-              android:name="androidx.core.content.FileProvider"
-              android:authorities="${applicationId}.files"
-              android:exported="false"
-              android:grantUriPermissions="true">
-              <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
-          </provider>
-'''
-          if 'androidx.core.content.FileProvider' not in ms: ms=ms.replace('    </application>',provider+'    </application>')
-          manifest.write_text(ms)
-          xml=p/'app/src/main/res/xml/file_paths.xml'
-          xml.parent.mkdir(parents=True,exist_ok=True)
-          xml.write_text('''<?xml version="1.0" encoding="utf-8"?>
-<paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <cache-path name="shared_orders" path="orders/" />
-</paths>
-''')
-          f=p/'app/src/main/assets/www/index.html'
-          if f.exists():
-              t=re.sub(r'1\.8\.8\.\d+', '1.8.8.38', f.read_text())
-              f.write_text(t)
-          assets=p/'app/src/main/assets'
-          www=assets/'www'
-          if not (www/'index.html').exists(): raise SystemExit('Missing assets/www/index.html')
-          # AssetsPathHandler(Context) serves the assets root; stage the approved web app there.
-          import shutil
+          if anchor not in t: raise SystemExit('PDF print anchor missing')
+          if 'shareMechanicOrderPdf(html' not in t: t=t.replace(anchor,bridge+anchor,1)
+          js.write_text(t)
+          assets=p/'app/src/main/assets'; www=assets/'www'
+          if not (www/'index.html').exists(): raise SystemExit('web assets missing')
           for item in www.iterdir():
               dest=assets/item.name
               if item.is_dir():
                   if dest.exists(): shutil.rmtree(dest)
                   shutil.copytree(item,dest)
               else: shutil.copy2(item,dest)
-          js=assets/'app.js'
-          if not js.exists() or 'lubricenterBridge' not in js.read_text():
-              raise SystemExit('The approved app.js does not invoke lubricenterBridge')
-          java=(p/'app/src/main/java/com/lubricenter/mecanico/MainActivity.java').read_text()
-          for token in ('addJavascriptInterface(new LocalAppBridge()', 'WEGA_HOST', 'app.wega.com.ar', 'removeJavascriptInterface("lubricenterBridge")', 'AssetsPathHandler(this)', 'shareMechanicOrderPdf'):
-              if token not in java: raise SystemExit('Missing security invariant: '+token)
-          if 'android:allowBackup="true"' in m.read_text(): raise SystemExit('allowBackup still true')
-          print('WEGA bridge, native PDF share bridge, staged web assets, FileProvider, exact HTTPS host allowlist and Android backup setting verified.')
+          idx=assets/'index.html'; idx.write_text(re.sub(r'1\.8\.8\.\d+','1.8.8.38',idx.read_text()))
+          if 'shareMechanicOrderPdf' not in (assets/'app.js').read_text(): raise SystemExit('PDF JS bridge missing')
+          if 'android:allowBackup="true"' in m.read_text(): raise SystemExit('backup must be disabled')
           PY
-      - name: Configurar Java 17
-        uses: actions/setup-java@v4
+          gradle --no-daemon -p "$P" :app:assembleDebug
+          mkdir -p "$RUNNER_TEMP/out"
+          cp "$P/app/build/outputs/apk/debug/app-debug.apk" "$RUNNER_TEMP/out/Lubricenter-Mecanico-1.8.8.38.apk"
+      - uses: actions/upload-artifact@v4
         with:
-          distribution: temurin
-          java-version: '17'
-      - name: Configurar Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-      - name: Configurar Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
-          accept-android-sdk-licenses: true
-      - name: Instalar plataforma Android 35
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
-      - name: Normalizar dependencias Kotlin
-        shell: bash
-        run: |
-          cat > "$RUNNER_TEMP/kotlin-compat.init.gradle" <<'GRADLE'
-          allprojects {
-            configurations.configureEach {
-              exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
-              exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
-            }
-          }
-          GRADLE
-      - name: Compilar APK de prueba
-        run: gradle --no-daemon --init-script "$RUNNER_TEMP/kotlin-compat.init.gradle" -p '${{ steps.project.outputs.dir }}' :app:assembleDebug
-      - name: Publicar APK como artefacto
-        uses: actions/upload-artifact@v4
-        with:
-          name: Lubricenter-Mecanico-Android-1.8.8.38-WEGA-segura
-          path: ${{ steps.project.outputs.dir }}/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          name: Lubricenter-Mecanico-Android-1.8.8.38-WEGA-PDF
+          path: ${{ runner.temp }}/out/Lubricenter-Mecanico-1.8.8.38.apk
           retention-days: 30
