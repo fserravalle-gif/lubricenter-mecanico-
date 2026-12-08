@@ -6,7 +6,7 @@ on:
     paths:
       - 'Lubricenter-Android-Nativo-1.8.8.29-PROYECTO.zip'
       - 'android-patches/1.8.8.37/MainActivity.java'
-      - '.github/workflows/android-wega-1.8.8.37.yml'
+      - '.github/workflows/android-wega-1.8.8.36.yml'
 permissions:
   contents: read
 jobs:
