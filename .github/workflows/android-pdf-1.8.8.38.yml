@@ -52,10 +52,16 @@ jobs:
           x=p/'app/src/main/res/xml/file_paths.xml'; x.parent.mkdir(parents=True,exist_ok=True)
           x.write_text('<paths xmlns:android="http://schemas.android.com/apk/res/android"><cache-path name="shared_orders" path="orders/" /></paths>')
           js=p/'app/src/main/assets/www/app.js'; t=js.read_text()
-          anchor=" const frame=document.createElement('iframe');frame.style.cssText='position:fixed;left:0;bottom:0;width:0;height:0;border:0';"
-          bridge=" if(window.lubricenterBridge?.shareMechanicOrderPdf){window.lubricenterBridge.shareMechanicOrderPdf(html,'Orden-Lubricenter-'+orderNo);return;}\n"
-          if anchor not in t: raise SystemExit('PDF print anchor missing')
-          if 'shareMechanicOrderPdf(html' not in t: t=t.replace(anchor,bridge+anchor,1)
+          start=t.find('async function printMechanicRepairOrder(o)')
+          if start < 0: raise SystemExit('Inspection PDF function missing')
+          end=t.find('\n}',start)
+          if end < 0: raise SystemExit('Inspection PDF function end missing')
+          chunk=t[start:end]
+          bridge="if(window.lubricenterBridge?.shareMechanicOrderPdf){window.lubricenterBridge.shareMechanicOrderPdf(html,'Orden-Lubricenter-'+orderNo);return;}\\n "
+          if 'shareMechanicOrderPdf(html' not in chunk:
+              chunk,n=re.subn(r"(const frame=document\\.createElement\\('iframe'\\);)",lambda m:bridge+m.group(1),chunk,count=1)
+              if n!=1: raise SystemExit('Inspection PDF iframe insertion point missing')
+              t=t[:start]+chunk+t[end:]
           js.write_text(t)
           assets=p/'app/src/main/assets'; www=assets/'www'
           if not (www/'index.html').exists(): raise SystemExit('web assets missing')
