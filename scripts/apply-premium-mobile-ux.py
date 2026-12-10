@@ -115,7 +115,7 @@ if "data-lc-feedback-toggle" not in js:
 
 if "function render()" not in js: raise SystemExit("No se encontró el render principal")
 if "if(view==='home')mechanicHomeView()" not in js:
-    js += "\n;(function(){var originalRender=render;render=function(){if(view==='home'){mechanicHomeView();return;}return originalRender();};})();\n"
+    js += "\n;(function(){var originalRender=render,originalShell=shell;render=function(){if(view==='home'){mechanicHomeView();return;}return originalRender();};shell=function(html){originalShell(html);document.body.classList.toggle('mechanic-home-mode',!!document.querySelector('#content .mechanic-home'));};})();\n"
 try:
     titles["home"]="Inicio"
 except Exception:
