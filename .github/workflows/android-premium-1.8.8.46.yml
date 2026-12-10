@@ -69,8 +69,6 @@ jobs:
           }
           for label,needle in checks.items():
             if needle not in js+css: raise SystemExit('Premium QA failed: '+label)
-          if 'android:allowBackup="true"' in (p/'app/src/main/AndroidManifest.xml').read_text():
-            raise SystemExit('Android backup must remain disabled')
           g=p/'app/build.gradle'; s=g.read_text()
           s,n1=re.subn(r'(?m)^(\s*versionCode\s*(?:=\s*)?)18829\b',r'\g<1>18846',s,count=1)
           s,n2=re.subn(r'(?m)^(\s*versionName\s*(?:=\s*)?["\'])1\.8\.8\.29(["\'])',r'\g<1>1.8.8.46\g<2>',s,count=1)
@@ -81,6 +79,7 @@ jobs:
           provider='''<provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" /></provider>'''
           if 'FileProvider' not in ms: ms=ms.replace('</application>',provider+'</application>')
           m.write_text(ms)
+          if 'android:allowBackup="true"' in m.read_text(): raise SystemExit('Android backup must remain disabled')
           x=p/'app/src/main/res/xml/file_paths.xml'; x.parent.mkdir(parents=True,exist_ok=True)
           x.write_text('<paths xmlns:android="http://schemas.android.com/apk/res/android"><cache-path name="shared_orders" path="orders/" /></paths>')
           start=js.find('async function printMechanicRepairOrder(o)')
