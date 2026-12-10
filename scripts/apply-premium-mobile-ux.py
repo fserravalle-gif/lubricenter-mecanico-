@@ -3,8 +3,8 @@ import re, sys
 project=Path(sys.argv[1]); web=project/"app/src/main/assets/www"
 app=web/"app.js"; css=web/"styles.css"; sw=web/"sw.js"
 js=app.read_text()
-old_views="var onlyWorkshopViews=['mechanic','inventory'];"
-new_views="var onlyWorkshopViews=['mechanic','wega','inventory'];"
+old_views="const allowedViews=()=>isOwner()?['dashboard','vehicles','clients','services','inventory','wega','cash','mechanic']:isMechanic()?['mechanic','inventory','wega']:['inventory','wega'];"
+new_views="const allowedViews=()=>isMechanic()?['mechanic','wega','inventory']:[];"
 if old_views not in js: raise SystemExit("No se encontró la lista de vistas limitadas al mecánico")
 js=js.replace(old_views,new_views,1)
 nav_setup=r'''
