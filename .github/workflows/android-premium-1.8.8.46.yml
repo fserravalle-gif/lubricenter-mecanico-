@@ -100,7 +100,9 @@ jobs:
               if dest.exists(): shutil.rmtree(dest)
               shutil.copytree(item,dest)
             else: shutil.copy2(item,dest)
-          idx=assets/'index.html'; idx.write_text(re.sub(r'1\.8\.8\.\d+','1.8.8.46',idx.read_text()))
+          for idx in (assets/'index.html',web/'index.html'):
+            idx.write_text(re.sub(r'1\.8\.8\.\d+','1.8.8.46',idx.read_text()))
+          if '1.8.8.46' not in (web/'index.html').read_text(): raise SystemExit('WebView index version marker mismatch')
           if 'shareMechanicOrderPdf' not in (assets/'app.js').read_text(): raise SystemExit('PDF bridge missing from packaged assets')
           print('Premium QA passed: '+', '.join(checks))
           PY
