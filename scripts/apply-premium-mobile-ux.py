@@ -25,7 +25,7 @@ js=js.replace(landing,"view='home';render();updateConnectionStatus();",1)
 if "function mechanicHomeView()" not in js:
     anchor="function mechanicOrdersView(){"
     if anchor not in js: raise SystemExit("No se encontró el controlador de órdenes para crear Inicio")
-    js=js.replace(anchor,"function mechanicHomeView(){shell('<section class=\"mechanic-home\"></section>');}\n\n"+anchor,1)
+    js=js.replace(anchor,"function mechanicHomeView(){\n shell('<section class=\"mechanic-home\"></section>');\n}\n\n"+anchor,1)
 home=r'''function mechanicHomeView(){
  const orders=(db.mechanicOrders||[]).filter(o=>!o.mechanicUserId||o.mechanicUserId===currentUser?.id||currentUser?.id==='mechanic-local');
  const empty=orders.length===0;
