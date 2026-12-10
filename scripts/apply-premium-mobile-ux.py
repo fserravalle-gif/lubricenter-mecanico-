@@ -124,7 +124,7 @@ sw_text=sw.read_text()
 sw_text,count=re.subn(r"const CACHE = '[^']+';","const CACHE = 'lubricenter-android-mecanico-v1-8-8-42-calidad';",sw_text,count=1)
 if count!=1: raise SystemExit("No se pudo renovar la caché móvil")
 sw.write_text(sw_text)
-checks=["var onlyWorkshopViews=['mechanic','wega','inventory'];","workshopTabs=[","PANEL DE CONTROL","mo-order-clear","view='mechanic';render();updateConnectionStatus();","lubricenter-logo.svg"]
+checks=["const allowedViews=()=>isMechanic()?['home','mechanic','wega','inventory']:[];","workshopTabs=[['home','⌂','Inicio']","PANEL DE CONTROL","mo-order-clear","view='home';render();updateConnectionStatus();","lubricenter-logo.svg"]
 for item in checks:
     if item not in js: raise SystemExit("Falta una mejora UX: "+item)
 if "Lubricenter Mecánico · tres mejoras UX móvil" not in (css_text+extra_css): raise SystemExit("No se aplicaron los estilos premium móviles")
