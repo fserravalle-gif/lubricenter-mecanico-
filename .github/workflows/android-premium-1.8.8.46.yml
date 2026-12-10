@@ -40,54 +40,6 @@ jobs:
           python3 android-patches/1.8.8.43/apply-privacy-patch.py "$P"
           python3 android-patches/1.8.8.44/apply-wega-native-screen.py "$P"
           python3 android-patches/1.8.8.45/apply-normalized-privacy.py "$P"
-          python3 - "$P/app/src/main/assets/www" <<'PY'
-          from pathlib import Path
-          import re,sys
-          web=Path(sys.argv[1]); html_file=web/"index.html"; html=html_file.read_text()
-          nav=re.search(r'<nav id="nav">(.*?)</nav>',html,re.S)
-          if not nav: raise SystemExit("No se encontró navegación")
-          buttons=re.findall(r'<button\b(?=[^>]*data-view="(?:mechanic|inventory)")[^>]*>.*?</button>',nav.group(1),re.S)
-          if len(buttons)!=2: raise SystemExit(f"Se esperaban dos opciones, se encontraron {len(buttons)}")
-          html=html[:nav.start()]+'<nav id="nav">'+''.join(buttons)+'</nav>'+html[nav.end():]
-          html_file.write_text(html)
-          app=web/"app.js"; js=app.read_text()
-          js,n=re.subn(r"(function\s+showApp\s*\(\)\s*\{.*?\bview\s*=\s*)['\"]home['\"]",r"\1'mechanic'",js,count=1,flags=re.S)
-          if n!=1: raise SystemExit("No se pudo fijar Órdenes como inicio")
-          js=js.replace("MECÁNICO · PANEL DE TRABAJO","LUBRICENTER · TALLER")
-          js += r"""
-          ;(function(){
-            var onlyWorkshopViews=['mechanic','inventory'];
-            if(typeof allowedViews==='function') allowedViews=function(){return onlyWorkshopViews.slice();};
-            else window.allowedViews=function(){return onlyWorkshopViews.slice();};
-            if(typeof applyRoleAccess==='function'){
-              var oldApplyRoleAccess=applyRoleAccess;
-              applyRoleAccess=function(){oldApplyRoleAccess();document.querySelectorAll('.nav-item').forEach(function(b){b.hidden=!onlyWorkshopViews.includes(b.dataset.view);});};
-            }
-            if(typeof setView==='function'){
-              var oldSetView=setView;
-              setView=function(next){if(!onlyWorkshopViews.includes(next))return;return oldSetView(next);};
-            }
-          })();
-          ;(function(){
-            var shell=document.querySelector('.app-shell'),auth=document.getElementById('auth-screen');
-            if(typeof showAuth==='function'){var originalShowAuth=showAuth;showAuth=function(message){if(shell){shell.hidden=true;shell.style.removeProperty('display');}if(auth){auth.hidden=false;auth.classList.remove('auth-enter');void auth.offsetWidth;auth.classList.add('auth-enter');}return originalShowAuth(message);};}
-            if(typeof showApp==='function'){var originalShowApp=showApp;showApp=function(){if(auth){auth.classList.remove('auth-enter');auth.hidden=true;}if(shell){shell.hidden=false;shell.style.removeProperty('display');shell.classList.remove('app-enter');void shell.offsetWidth;shell.classList.add('app-enter');}return originalShowApp();};}
-            document.addEventListener('click',function(e){var b=e.target.closest('#nav [data-view]');if(b)document.querySelectorAll('#nav [data-view]').forEach(function(x){x.classList.toggle('active',x===b);});},true);
-          })();
-          """
-          app.write_text(js)
-          css=web/"styles.css"; css.write_text(css.read_text()+"""
-          .app-shell[hidden],#auth-screen[hidden]{display:none!important}
-          @keyframes lcAuthEnter{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
-          @keyframes lcAppEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-          .auth-enter .auth-card{animation:lcAuthEnter .48s cubic-bezier(.2,.75,.25,1) both}
-          .app-enter .main{animation:lcAppEnter .38s ease-out both}
-          #nav .nav-item{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-          #nav .nav-item:active{transform:scale(.97)}
-          @media(prefers-reduced-motion:reduce){.auth-enter .auth-card,.app-enter .main{animation:none!important}}
-          """)
-          print("Acceso Mecánico limitado: órdenes y stock; WEGA se agrega después como consulta.")
-          PY
           python3 scripts/apply-premium-workbench.py "$P"
           python3 scripts/apply-premium-mobile-ux.py "$P"
           python3 scripts/apply-premium-settings-product-viewer.py "$P"
