@@ -4,13 +4,13 @@ project=Path(sys.argv[1]); web=project/"app/src/main/assets/www"
 app=web/"app.js"; css=web/"styles.css"; sw=web/"sw.js"
 js=app.read_text()
 old_views="const allowedViews=()=>isOwner()?['dashboard','vehicles','clients','services','inventory','wega','cash','mechanic']:isMechanic()?['mechanic','inventory','wega']:['inventory','wega'];"
-new_views="const allowedViews=()=>isMechanic()?['mechanic','wega','inventory']:[];"
+new_views="const allowedViews=()=>isMechanic()?['home','mechanic','wega','inventory']:[];"
 if old_views not in js: raise SystemExit("No se encontró la lista de vistas limitadas al mecánico")
 js=js.replace(old_views,new_views,1)
 nav_setup=r'''
   var workshopNav=document.getElementById('nav');
   if(workshopNav){
-    var workshopTabs=[['mechanic','▣','Órdenes'],['wega','◈','WEGA'],['inventory','▤','Stock']];
+    var workshopTabs=[['home','⌂','Inicio'],['mechanic','▣','Órdenes'],['wega','◈','WEGA'],['inventory','▤','Stock']];
     workshopTabs.forEach(function(tab){
       var button=workshopNav.querySelector('[data-view="'+tab[0]+'"]');
       if(!button){button=document.createElement('button');button.type='button';button.className='nav-item';button.dataset.view=tab[0];button.innerHTML='<span class="nav-icon" aria-hidden="true">'+tab[1]+'</span><span class="nav-label">'+tab[2]+'</span>';}
@@ -21,7 +21,11 @@ nav_setup=r'''
 js=js.replace(new_views,new_views+nav_setup,1)
 landing="view='mechanic';render();updateConnectionStatus();"
 if landing not in js: raise SystemExit("No se encontró el inicio de sesión Mecánico")
-js=js.replace(landing,"view='mechanic';render();updateConnectionStatus();",1)
+js=js.replace(landing,"view='home';render();updateConnectionStatus();",1)
+if "function mechanicHomeView()" not in js:
+    anchor="function mechanicOrdersView(){"
+    if anchor not in js: raise SystemExit("No se encontró el controlador de órdenes para crear Inicio")
+    js=js.replace(anchor,"function mechanicHomeView(){shell('<section class=\\"mechanic-home\\"></section>');}\n\n"+anchor,1)
 home=r'''function mechanicHomeView(){
  const orders=(db.mechanicOrders||[]).filter(o=>!o.mechanicUserId||o.mechanicUserId===currentUser?.id||currentUser?.id==='mechanic-local');
  const empty=orders.length===0;
@@ -36,7 +40,7 @@ home=r'''function mechanicHomeView(){
    <p>Órdenes de reparación, inspección y diagnóstico. Acceso de consulta a catálogos y stock, sin costos ni finanzas.</p>
    <div class="mh-actions">
     <button type="button" class="mh-new-order" data-mo-new>＋ NUEVA ORDEN</button>
-    <button type="button" class="mh-load-test" data-load-test-base>Cargar base de prueba</button>
+    
    </div>
   </section>
   <section class="mh-orders-panel">
@@ -48,8 +52,6 @@ home=r'''function mechanicHomeView(){
  </section>`);
  const lock=document.querySelector('[data-lock-app]');
  if(lock)lock.addEventListener('click',function(){var existing=document.querySelector('#lock-mobile')||document.querySelector('#logout');if(existing)existing.click();});
- const load=document.querySelector('[data-load-test-base]');
- if(load)load.addEventListener('click',function(){if(typeof toast==='function')toast('La base de prueba se carga desde el perfil administrador.');});
  const list=document.querySelector('[data-home-order-list]');
  if(list)list.innerHTML=orders.slice(0,5).map(o=>'<article class="mh-order-row"><b>'+String(o.vehicle||o.vehicleName||'Vehículo').replace(/[<>]/g,'')+'</b><span>'+String(o.status||'En curso').replace(/[<>]/g,'')+'</span></article>').join('');
 }'''
@@ -110,6 +112,14 @@ if "window.__lcInputFeedbackInstalled" not in js: js += "\n"+feedback+"\n"
 # Controles accesibles de preferencias en el panel principal; guardados localmente.
 if "data-lc-feedback-toggle" not in js:
  js=js.replace('<span class="mh-status">','<div class="mh-feedback-controls"><button type="button" data-lc-feedback-toggle="vibration" aria-pressed="true">Vibración activada</button><button type="button" data-lc-feedback-toggle="sound" aria-pressed="false">Sonido desactivado</button></div><span class="mh-status">',1)
+
+if "function render()" not in js: raise SystemExit("No se encontró el render principal")
+if "if(view==='home')mechanicHomeView()" not in js:
+    js += "\n;(function(){var originalRender=render;render=function(){if(view==='home'){mechanicHomeView();return;}return originalRender();};})();\n"
+try:
+    titles["home"]="Inicio"
+except Exception:
+    pass
 
 app.write_text(js)
 css_text=css.read_text(); extra_css=Path(__file__).with_name("premium-mobile-ux.css").read_text()
