@@ -76,10 +76,13 @@ jobs:
           if "androidx.core:core:" not in s: s=s.replace('dependencies {', "dependencies {\n    implementation 'androidx.core:core:1.15.0'")
           g.write_text(s)
           m=p/'app/src/main/AndroidManifest.xml'; ms=m.read_text().replace('android:allowBackup="true"','android:allowBackup="false"')
+          if 'android.permission.VIBRATE' not in ms:
+            ms=ms.replace('<application','<uses-permission android:name="android.permission.VIBRATE" />\\n    <application',1)
           provider='''<provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" /></provider>'''
           if 'FileProvider' not in ms: ms=ms.replace('</application>',provider+'</application>')
           m.write_text(ms)
           if 'android:allowBackup="true"' in m.read_text(): raise SystemExit('Android backup must remain disabled')
+          if 'android.permission.VIBRATE' not in m.read_text(): raise SystemExit('Android vibration permission missing')
           x=p/'app/src/main/res/xml/file_paths.xml'; x.parent.mkdir(parents=True,exist_ok=True)
           x.write_text('<paths xmlns:android="http://schemas.android.com/apk/res/android"><cache-path name="shared_orders" path="orders/" /></paths>')
           start=js.find('async function printMechanicRepairOrder(o)')
