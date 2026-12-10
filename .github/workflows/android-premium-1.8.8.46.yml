@@ -71,10 +71,10 @@ jobs:
           if 'android:allowBackup="true"' in (p/'app/src/main/AndroidManifest.xml').read_text():
             raise SystemExit('Android backup must remain disabled')
           g=p/'app/build.gradle'; s=g.read_text()
-          s,n1=re.subn(r'(?m)^(\\s*versionCode\\s*(?:=\\s*)?)18829\\b',r'\\g<1>18846',s,count=1)
-          s,n2=re.subn(r'(?m)^(\\s*versionName\\s*(?:=\\s*)?["\\'])1\\.8\\.8\\.29(["\\'])',r'\\g<1>1.8.8.46\\g<2>',s,count=1)
+          s,n1=re.subn(r'(?m)^(\s*versionCode\s*(?:=\s*)?)18829\b',r'\g<1>18846',s,count=1)
+          s,n2=re.subn(r'(?m)^(\s*versionName\s*(?:=\s*)?["\'])1\.8\.8\.29(["\'])',r'\g<1>1.8.8.46\g<2>',s,count=1)
           if n1!=1 or n2!=1: raise SystemExit(f'Gradle version mismatch: {n1=}, {n2=}')
-          if "androidx.core:core:" not in s: s=s.replace('dependencies {', "dependencies {\\n    implementation 'androidx.core:core:1.15.0'")
+          if "androidx.core:core:" not in s: s=s.replace('dependencies {', "dependencies {\n    implementation 'androidx.core:core:1.15.0'")
           g.write_text(s)
           m=p/'app/src/main/AndroidManifest.xml'; ms=m.read_text().replace('android:allowBackup="true"','android:allowBackup="false"')
           provider='''<provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" /></provider>'''
@@ -84,12 +84,12 @@ jobs:
           x.write_text('<paths xmlns:android="http://schemas.android.com/apk/res/android"><cache-path name="shared_orders" path="orders/" /></paths>')
           start=js.find('async function printMechanicRepairOrder(o)')
           if start<0: raise SystemExit('Inspection PDF function missing')
-          end=js.find('\\n}',start)
+          end=js.find('\n}',start)
           if end<0: raise SystemExit('Inspection PDF function end missing')
           chunk=js[start:end]
-          bridge="if(window.lubricenterBridge?.shareMechanicOrderPdf){window.lubricenterBridge.shareMechanicOrderPdf(html,'Orden-Lubricenter-'+orderNo);return;}\\n "
+          bridge="if(window.lubricenterBridge?.shareMechanicOrderPdf){window.lubricenterBridge.shareMechanicOrderPdf(html,'Orden-Lubricenter-'+orderNo);return;}\n "
           if 'shareMechanicOrderPdf(html' not in chunk:
-            chunk,n=re.subn(r"(const frame=document\\.createElement\\('iframe'\\);)",lambda m:bridge+m.group(1),chunk,count=1)
+            chunk,n=re.subn(r"(const frame=document\.createElement\('iframe'\);)",lambda m:bridge+m.group(1),chunk,count=1)
             if n!=1: raise SystemExit('PDF sharing insertion point missing')
             js=js[:start]+chunk+js[end:]
           (web/'app.js').write_text(js)
@@ -100,7 +100,7 @@ jobs:
               if dest.exists(): shutil.rmtree(dest)
               shutil.copytree(item,dest)
             else: shutil.copy2(item,dest)
-          idx=assets/'index.html'; idx.write_text(re.sub(r'1\\.8\\.8\\.\\d+','1.8.8.46',idx.read_text()))
+          idx=assets/'index.html'; idx.write_text(re.sub(r'1\.8\.8\.\d+','1.8.8.46',idx.read_text()))
           if 'shareMechanicOrderPdf' not in (assets/'app.js').read_text(): raise SystemExit('PDF bridge missing from packaged assets')
           print('Premium QA passed: '+', '.join(checks))
           PY
