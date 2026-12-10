@@ -54,6 +54,7 @@ jobs:
           p=Path(sys.argv[1]); web=p/'app/src/main/assets/www'
           js=(web/'app.js').read_text(); css=(web/'styles.css').read_text()
           checks={
+            'mechanic-only navigation':"const allowedViews=()=>isMechanic()?['home','mechanic','wega','inventory']:[];",
             'settings button':'data-lc-open-settings',
             'product viewer':'window.__lcPremiumSettingsViewer',
             'pinch zoom':'data-lc-zoom-in',
